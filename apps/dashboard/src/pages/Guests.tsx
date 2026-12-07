@@ -1,6 +1,15 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { DataTable, type Column } from "@/components/common/DataTable";
+import { PageHeader } from "@/components/common/PageHeader";
+import { RoleChip } from "@/components/common/RoleChip";
+import { SearchInput } from "@/components/common/SearchInput";
 import { api } from "@/lib/api";
+import type { AdminGuest } from "@/lib/types";
+
+function joined(guest: AdminGuest): string {
+  return new Date(guest.createdAt).toLocaleDateString("ar-EG");
+}
 
 export default function Guests() {
   const [search, setSearch] = useState("");
@@ -9,123 +18,68 @@ export default function Guests() {
     queryFn: () => api.guests({ q: search || undefined, limit: 50 }),
   });
 
+  const columns: Column<AdminGuest>[] = [
+    {
+      key: "guest",
+      header: "الضيف",
+      cell: (guest) => (
+        <>
+          <p className="font-medium">{guest.fullName}</p>
+          <p className="text-xs text-muted-foreground">{guest.email}</p>
+        </>
+      ),
+    },
+    { key: "phone", header: "الهاتف", className: "text-xs", cell: (guest) => <span dir="ltr">{guest.phone ?? "—"}</span> },
+    { key: "bookings", header: "الحجوزات", cell: (guest) => guest.bookingsCount },
+    { key: "role", header: "الصلاحية", cell: (guest) => <RoleChip role={guest.role} /> },
+    { key: "joined", header: "تاريخ التسجيل", className: "text-xs text-muted-foreground", cell: (guest) => joined(guest) },
+  ];
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">الضيوف</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {data ? `${data.meta.total} حساب` : "جارٍ التحميل..."}
-          </p>
-        </div>
-        <input
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-          placeholder="الاسم أو البريد"
-          className="w-56 rounded-lg border border-input bg-card px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-ring"
-        />
-      </div>
+      <PageHeader
+        title="الضيوف"
+        description={data ? `${data.meta.total} حساب` : "جارٍ التحميل..."}
+        actions={<SearchInput value={search} onChange={setSearch} placeholder="الاسم أو البريد" className="w-56" />}
+      />
 
       {error ? <p className="text-sm text-destructive">{error.message}</p> : null}
 
-      <div className="space-y-3 lg:hidden">
-        {isPending ? (
-          <p className="rounded-2xl border border-border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
-            جارٍ التحميل...
-          </p>
-        ) : data && data.data.length === 0 ? (
-          <p className="rounded-2xl border border-border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
-            لا يوجد ضيوف بعد.
-          </p>
-        ) : (
-          data?.data.map((guest) => (
-            <div key={guest.id} className="rounded-2xl border border-border bg-card p-4">
-              <div className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <p className="truncate font-medium">{guest.fullName}</p>
-                  <p className="truncate text-xs text-muted-foreground">{guest.email}</p>
-                </div>
-                {guest.role === "staff" ? (
-                  <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
-                    فريق العمل
-                  </span>
-                ) : (
-                  <span className="shrink-0 text-xs text-muted-foreground">ضيف</span>
-                )}
+      <DataTable
+        columns={columns}
+        rows={data?.data ?? []}
+        rowKey={(guest) => guest.id}
+        loading={isPending}
+        emptyMessage="لا يوجد ضيوف بعد."
+        card={(guest) => (
+          <>
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="truncate font-medium">{guest.fullName}</p>
+                <p className="truncate text-xs text-muted-foreground">{guest.email}</p>
               </div>
-
-              <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
-                <div className="min-w-0">
-                  <dt className="text-muted-foreground">الهاتف</dt>
-                  <dd className="truncate" dir="ltr">
-                    {guest.phone ?? "—"}
-                  </dd>
-                </div>
-                <div className="min-w-0">
-                  <dt className="text-muted-foreground">الحجوزات</dt>
-                  <dd>{guest.bookingsCount}</dd>
-                </div>
-                <div className="col-span-2 min-w-0">
-                  <dt className="text-muted-foreground">تاريخ التسجيل</dt>
-                  <dd className="truncate">{new Date(guest.createdAt).toLocaleDateString("ar-EG")}</dd>
-                </div>
-              </dl>
+              <RoleChip role={guest.role} className="shrink-0" />
             </div>
-          ))
-        )}
-      </div>
 
-      <div className="hidden overflow-x-auto rounded-2xl border border-border bg-card lg:block">
-        <table className="w-full text-right text-sm">
-          <thead className="border-b border-border text-xs text-muted-foreground">
-            <tr>
-              <th className="px-4 py-3 font-medium">الضيف</th>
-              <th className="px-4 py-3 font-medium">الهاتف</th>
-              <th className="px-4 py-3 font-medium">الحجوزات</th>
-              <th className="px-4 py-3 font-medium">الصلاحية</th>
-              <th className="px-4 py-3 font-medium">تاريخ التسجيل</th>
-            </tr>
-          </thead>
-          <tbody>
-            {isPending ? (
-              <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-muted-foreground">
-                  جارٍ التحميل...
-                </td>
-              </tr>
-            ) : data && data.data.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="px-4 py-6 text-center text-muted-foreground">
-                  لا يوجد ضيوف بعد.
-                </td>
-              </tr>
-            ) : (
-              data?.data.map((guest) => (
-                <tr key={guest.id} className="border-b border-border/60 last:border-0">
-                  <td className="px-4 py-3">
-                    <p className="font-medium">{guest.fullName}</p>
-                    <p className="text-xs text-muted-foreground">{guest.email}</p>
-                  </td>
-                  <td className="px-4 py-3 text-xs" dir="ltr">
-                    {guest.phone ?? "—"}
-                  </td>
-                  <td className="px-4 py-3">{guest.bookingsCount}</td>
-                  <td className="px-4 py-3 text-xs">
-                    {guest.role === "staff" ? (
-                      <span className="rounded-full bg-primary/10 px-2 py-0.5 text-primary">فريق العمل</span>
-                    ) : (
-                      <span className="text-muted-foreground">ضيف</span>
-                    )}
-                  </td>
-                  <td className="px-4 py-3 text-xs text-muted-foreground">
-                    {new Date(guest.createdAt).toLocaleDateString("ar-EG")}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+            <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+              <div className="min-w-0">
+                <dt className="text-muted-foreground">الهاتف</dt>
+                <dd className="truncate" dir="ltr">
+                  {guest.phone ?? "—"}
+                </dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="text-muted-foreground">الحجوزات</dt>
+                <dd>{guest.bookingsCount}</dd>
+              </div>
+              <div className="col-span-2 min-w-0">
+                <dt className="text-muted-foreground">تاريخ التسجيل</dt>
+                <dd className="truncate">{joined(guest)}</dd>
+              </div>
+            </dl>
+          </>
+        )}
+      />
     </div>
   );
 }
