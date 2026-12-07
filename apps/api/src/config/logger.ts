@@ -1,0 +1,17 @@
+import pino from "pino";
+import { env } from "./env.js";
+
+export const logger = pino({
+  level: env.isTest ? "silent" : env.logLevel,
+  base: { service: "stayro-api" },
+  redact: {
+    paths: [
+      "req.headers.authorization",
+      "password",
+      "*.password",
+      "*.passwordHash",
+      "passwordHash",
+    ],
+    censor: "[redacted]",
+  },
+});

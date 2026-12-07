@@ -12,6 +12,9 @@ lint-report.*
 node_modules
 .pnpm-store
 
+# test output
+coverage
+
 # build output
 dist
 dist-ssr
