@@ -66,7 +66,79 @@ export default function Bookings() {
       {error ? <p className="text-sm text-destructive">{error.message}</p> : null}
       {cancel.error ? <p className="text-sm text-destructive">{cancel.error.message}</p> : null}
 
-      <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+      {/* Phones get cards; the table is for md and up so nothing is squeezed. */}
+      <div className="space-y-3 lg:hidden">
+        {isPending ? (
+          <p className="rounded-2xl border border-border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
+            جارٍ التحميل...
+          </p>
+        ) : data && data.data.length === 0 ? (
+          <p className="rounded-2xl border border-border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
+            لا توجد حجوزات مطابقة.
+          </p>
+        ) : (
+          data?.data.map((booking) => (
+            <div key={booking.id} className="rounded-2xl border border-border bg-card p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate font-medium">{booking.guest.fullName}</p>
+                  <p className="truncate text-xs text-muted-foreground">{booking.guest.email}</p>
+                </div>
+                <span
+                  className={
+                    booking.status === "confirmed"
+                      ? "shrink-0 rounded-full bg-success/10 px-2 py-0.5 text-xs text-success"
+                      : booking.status === "cancelled"
+                        ? "shrink-0 rounded-full bg-destructive/10 px-2 py-0.5 text-xs text-destructive"
+                        : "shrink-0 rounded-full bg-secondary px-2 py-0.5 text-xs text-muted-foreground"
+                  }
+                >
+                  {statusLabel[booking.status]}
+                </span>
+              </div>
+
+              <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+                <div className="min-w-0">
+                  <dt className="text-muted-foreground">الحجز</dt>
+                  <dd className="truncate font-mono">{booking.reference}</dd>
+                </div>
+                <div className="min-w-0">
+                  <dt className="text-muted-foreground">الإجمالي</dt>
+                  <dd className="truncate">
+                    {booking.totalSar.toLocaleString("ar-SA")} {booking.currency}
+                  </dd>
+                </div>
+                <div className="col-span-2 min-w-0">
+                  <dt className="text-muted-foreground">الفندق والغرفة</dt>
+                  <dd className="truncate">
+                    {booking.hotel.name} · {booking.room.name.ar}
+                  </dd>
+                </div>
+                <div className="col-span-2 min-w-0">
+                  <dt className="text-muted-foreground">الإقامة</dt>
+                  <dd className="truncate">
+                    {booking.stay.checkIn} ← {booking.stay.checkOut} · {booking.stay.nights} ليالٍ ·{" "}
+                    {booking.guests} ضيوف
+                  </dd>
+                </div>
+              </dl>
+
+              {booking.status === "confirmed" ? (
+                <button
+                  type="button"
+                  onClick={() => cancel.mutate(booking.reference)}
+                  disabled={cancel.isPending}
+                  className="mt-3 w-full rounded-lg border border-border py-2 text-xs text-muted-foreground transition-colors hover:border-destructive hover:text-destructive disabled:opacity-50"
+                >
+                  إلغاء الحجز
+                </button>
+              ) : null}
+            </div>
+          ))
+        )}
+      </div>
+
+      <div className="hidden overflow-x-auto rounded-2xl border border-border bg-card lg:block">
         <table className="w-full text-right text-sm">
           <thead className="border-b border-border text-xs text-muted-foreground">
             <tr>

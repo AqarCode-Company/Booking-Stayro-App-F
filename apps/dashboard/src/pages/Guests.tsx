@@ -28,7 +28,54 @@ export default function Guests() {
 
       {error ? <p className="text-sm text-destructive">{error.message}</p> : null}
 
-      <div className="overflow-x-auto rounded-2xl border border-border bg-card">
+      <div className="space-y-3 lg:hidden">
+        {isPending ? (
+          <p className="rounded-2xl border border-border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
+            جارٍ التحميل...
+          </p>
+        ) : data && data.data.length === 0 ? (
+          <p className="rounded-2xl border border-border bg-card px-4 py-6 text-center text-sm text-muted-foreground">
+            لا يوجد ضيوف بعد.
+          </p>
+        ) : (
+          data?.data.map((guest) => (
+            <div key={guest.id} className="rounded-2xl border border-border bg-card p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate font-medium">{guest.fullName}</p>
+                  <p className="truncate text-xs text-muted-foreground">{guest.email}</p>
+                </div>
+                {guest.role === "staff" ? (
+                  <span className="shrink-0 rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">
+                    فريق العمل
+                  </span>
+                ) : (
+                  <span className="shrink-0 text-xs text-muted-foreground">ضيف</span>
+                )}
+              </div>
+
+              <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+                <div className="min-w-0">
+                  <dt className="text-muted-foreground">الهاتف</dt>
+                  <dd className="truncate" dir="ltr">
+                    {guest.phone ?? "—"}
+                  </dd>
+                </div>
+                <div className="min-w-0">
+                  <dt className="text-muted-foreground">الحجوزات</dt>
+                  <dd>{guest.bookingsCount}</dd>
+                </div>
+                <div className="col-span-2 min-w-0">
+                  <dt className="text-muted-foreground">تاريخ التسجيل</dt>
+                  <dd className="truncate">{new Date(guest.createdAt).toLocaleDateString("ar-EG")}</dd>
+                </div>
+              </dl>
+            </div>
+          ))
+        )}
+      </div>
+
+      <div className="hidden overflow-x-auto rounded-2xl border border-border bg-card lg:block">
         <table className="w-full text-right text-sm">
           <thead className="border-b border-border text-xs text-muted-foreground">
             <tr>
