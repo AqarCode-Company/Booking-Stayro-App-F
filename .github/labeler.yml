@@ -10,14 +10,38 @@ documentation:
 # Source code
 source:
   - changed-files:
-    - any-glob-to-any-file: 'frontend/src/**/*'
+    - any-glob-to-any-file:
+      - 'apps/web/src/**/*'
+      - 'apps/api/src/**/*'
+      - 'packages/shared/src/**/*'
+
+# API
+api:
+  - changed-files:
+    - any-glob-to-any-file:
+      - 'apps/api/**/*'
+
+# Database migrations
+migrations:
+  - changed-files:
+    - any-glob-to-any-file:
+      - 'apps/api/drizzle/**/*'
+
+# Workspace configuration
+workspace:
+  - changed-files:
+    - any-glob-to-any-file:
+      - 'pnpm-workspace.yaml'
+      - 'pnpm-lock.yaml'
+      - 'package.json'
+      - 'tsconfig.base.json'
 
 # Components
 components:
   - changed-files:
     - any-glob-to-any-file:
-      - 'frontend/src/components/**/*'
-      - 'frontend/src/app/**/page.tsx'
+      - 'apps/web/src/components/**/*'
+      - 'apps/web/src/app/**/page.tsx'
 
 # Styles
 styles:
@@ -36,13 +60,13 @@ typescript:
 configuration:
   - changed-files:
     - any-glob-to-any-file:
-      - 'frontend/next.config.ts'
-      - 'frontend/tsconfig.json'
-      - 'frontend/package.json'
-      - 'frontend/pnpm-lock.yaml'
-      - 'frontend/tailwind.config.ts'
-      - 'frontend/postcss.config.mjs'
-      - 'frontend/components.json'
+      - 'apps/web/next.config.ts'
+      - 'apps/web/tsconfig.json'
+      - 'apps/web/package.json'
+      - 'apps/web/pnpm-lock.yaml'
+      - 'apps/web/tailwind.config.ts'
+      - 'apps/web/postcss.config.mjs'
+      - 'apps/web/components.json'
 
 # GitHub Actions
 github-actions:
@@ -53,24 +77,24 @@ github-actions:
 assets:
   - changed-files:
     - any-glob-to-any-file:
-      - 'frontend/public/**/*'
+      - 'apps/web/public/**/*'
 
 # Data
 data:
   - changed-files:
-    - any-glob-to-any-file: 'frontend/src/data/**/*'
+    - any-glob-to-any-file: 'apps/web/src/data/**/*'
 
 # i18n dictionaries
 i18n:
   - changed-files:
-    - any-glob-to-any-file: 'frontend/src/i18n/**/*'
+    - any-glob-to-any-file: 'apps/web/src/i18n/**/*'
 
 # Hooks
 hooks:
   - changed-files:
-    - any-glob-to-any-file: 'frontend/src/hooks/**/*'
+    - any-glob-to-any-file: 'apps/web/src/hooks/**/*'
 
 # UI Components
 ui:
   - changed-files:
-    - any-glob-to-any-file: 'frontend/src/components/ui/**/*'
+    - any-glob-to-any-file: 'apps/web/src/components/ui/**/*'

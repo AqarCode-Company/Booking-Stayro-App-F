@@ -1,6 +1,6 @@
 # Stayro — Deployment
 
-The production frontend is the Next.js app in `frontend/`, deployed anywhere Next.js runs (Vercel recommended for zero-config).
+The production frontend is the Next.js app in `apps/web`, deployed anywhere Next.js runs (Vercel recommended for zero-config). The API in `apps/api` is a separate Node service and needs its own host (Vercel, Fly, Railway or any Node 20+ runtime).
 
 ## Local production check
 
@@ -14,7 +14,7 @@ pnpm start      # http://localhost:3000
 ## Vercel (recommended)
 
 1. Import the repository into Vercel.
-2. Set **Root Directory** to `frontend`.
+2. Set **Root Directory** to `apps/web`. Vercel detects the pnpm workspace at the repository root and installs from the root lockfile.
 3. Build command `pnpm build` (Vercel auto-detects Next.js), output is managed by `next start` on the server.
 4. Node.js version ≥ 20.9 (`engines` is enforced).
 
@@ -28,12 +28,13 @@ RUN corepack enable
 WORKDIR /app
 
 FROM base AS deps
-COPY frontend/package.json frontend/pnpm-lock.yaml ./
+COPY package.json pnpm-workspace.yaml pnpm-lock.yaml ./
+COPY apps/web/package.json ./apps/web/package.json
 RUN pnpm install --frozen-lockfile
 
 FROM base AS build
 COPY --from=deps /app/node_modules ./node_modules
-COPY frontend ./
+COPY apps/web ./apps/web
 RUN pnpm build
 
 FROM base AS run
@@ -49,7 +50,7 @@ CMD ["node", "server.js"]
 
 ## Static assets
 
-All imagery is self-hosted under `frontend/public/images/` (city skylines + hotel/room photos) — no third-party image CDN in the runtime path.
+The images under `apps/web/public/images/` ship with the site and are the fallback: once `NEXT_PUBLIC_SUPABASE_URL` is set, catalog photography is served from the public `catalog` bucket in Supabase Storage.
 
 ## CI/CD
 
@@ -57,3 +58,26 @@ GitHub Actions (`.github/workflows/`):
 - `code-quality.yml` — install (pnpm, `--frozen-lockfile`), lint, typecheck, build on every PR to `main`.
 - `security.yml` — CodeQL analysis + `pnpm audit`.
 - `labeler.yml` — automatic PR labels by path.
+
+---
+
+## API deployment (`apps/api`)
+
+The Express service needs its own host and these environment variables:
+
+| Variable | Required | Notes |
+| :--- | :--- | :--- |
+| `NODE_ENV` | yes | `production` |
+| `PORT` | yes | The port the host expects |
+| `DATABASE_URL` | yes | Supabase Postgres connection string (session pooler or direct). Secret. |
+| `SUPABASE_URL` | yes | `https://<project-ref>.supabase.co` |
+| `SUPABASE_ANON_KEY` | yes | Publishable/anon key, used server-side to call Supabase Auth |
+| `SUPABASE_JWT_SECRET` | no | Only for projects still signing tokens with the legacy HS256 secret |
+| `SUPABASE_JWT_AUDIENCE` | no | Defaults to `authenticated` |
+| `CORS_ORIGIN` | yes | Comma-separated list of allowed browser origins |
+| `JWT_SECRET` | no | Not used by Supabase Auth; kept for local tooling |
+| `LOG_LEVEL` | no | `info` by default |
+
+Deploy order: apply the migrations once (`pnpm db:migrate`), seed the catalog (`pnpm db:seed`), then deploy the API. The web app needs `NEXT_PUBLIC_API_URL` pointing at it.
+
+**Realtime (not built):** when the dashboard lands, booking status changes are the obvious Realtime use case — subscribe to `bookings` rows for the signed-in staff member and refresh the list on change. Nothing in this change sets that up.

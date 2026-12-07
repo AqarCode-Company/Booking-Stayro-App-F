@@ -21,7 +21,7 @@
 
 **Stayro (ستيرو)** is a bilingual **Arabic (RTL default) / English (LTR)** luxury stays and accommodation booking platform tailored for the Kingdom of Saudi Arabia. Officially licensed by the **Ministry of Tourism (License No. 73104535)**, Stayro empowers travelers to discover, filter, and book premium hotels, serviced apartments, desert escapes, and chalets across Saudi destinations with transparent SAR pricing, authentic Saudi hospitality, and live simulated instant booking confirmations.
 
-Built with **Next.js 16 (App Router)**, **React 19**, **TypeScript 6**, and **Tailwind CSS**, the application delivers exceptional performance, fluid motion design, and cultural alignment.
+Built with **Next.js 16 (App Router)**, **React 19**, **TypeScript 6**, and **Tailwind CSS**, the application delivers exceptional performance, fluid motion design, and cultural alignment. The repository is a pnpm workspace: the guest site in `apps/web`, an **Express 5 + Drizzle** API in `apps/api` on Supabase Postgres, and shared contracts in `packages/shared`.
 
 ---
 
@@ -29,30 +29,33 @@ Built with **Next.js 16 (App Router)**, **React 19**, **TypeScript 6**, and **Ta
 
 ```text
 .
-├── frontend/                     # Next.js 16 Application (App Router, Turbopack, pnpm)
-│   ├── public/
-│   │   ├── images/
-│   │   │   ├── cities/           # High-resolution skyline photography (Riyadh, Makkah, Madinah, etc.)
-│   │   │   ├── hotels/           # Curated hotel and suite imagery
-│   │   │   └── stayro-hero.webp  # Ambient brand background texture
-│   │   └── icon.svg              # Stayro vector favicon
-│   └── src/
-│       ├── app/                  # App Router: /, /hotels, /hotels/[slug], /about, /support, /privacy, /terms
-│       ├── components/
-│       │   ├── home/             # Hero, destinations, featured stays, why stayro, testimonials, CTA
-│       │   ├── hotels/           # HotelCard with rating, amenities, and pricing breakdown
-│       │   ├── layout/           # SiteHeader with fast 150ms transitions, SiteFooter with app badges
-│       │   ├── pages/            # View components (HomeView, HotelsView, HotelDetailView, SupportView, etc.)
-│       │   ├── shared/           # InitialSplashLoader, ScrollToTop, StaySearchForm, DatePickerField, StayroLogo
-│       │   └── ui/               # shadcn/ui primitives customized for RTL and brand design tokens
-│       ├── config/               # site.ts — brand constants, contacts, social links, license data
-│       ├── data/                 # Catalog: cities.ts, hotels.ts (real Saudi hotel brands)
-│       ├── i18n/                 # LanguageProvider, dictionaries (ar.ts source of truth, en.ts)
-│       └── lib/                  # booking.ts (VAT 15%, night calculations, STY- references), utils.ts
-├── backend/                      # Backend API specification & placeholder service
-├── docs/                         # Architecture, security, performance, style, and changelog guides
-├── vercel.json                   # Monorepo deployment routing and immutable caching headers
-└── README.md                     # Project documentation
+├── apps/
+│   ├── web/                      # Next.js 16 guest site (App Router, Turbopack, React 19)
+│   │   ├── public/               # Images, icons and brand assets
+│   │   └── src/
+│   │       ├── app/              # Routes: /, /hotels, /hotels/[slug], /about, /support, /privacy, /terms
+│   │       ├── components/       # home/, hotels/, layout/, pages/, shared/, ui/
+│   │       ├── config/           # Brand, contacts and licence data
+│   │       ├── data/             # cities.ts, hotels.ts (demo catalog mirrored by the API seed)
+│   │       ├── i18n/             # LanguageProvider + ar/en dictionaries
+│   │       └── lib/              # supabase/ (auth, storage URLs), api/ (Express client), booking helpers
+│   └── api/                      # Express 5 API (TypeScript, ESM, Drizzle ORM, Supabase Auth)
+│       ├── drizzle/              # SQL migrations: tables, overlap guard, RLS policies
+│       ├── src/
+│       │   ├── config/           # env, logger, database
+│       │   ├── db/               # schema, catalog seed
+│       │   ├── lib/              # pricing, dates, references, Supabase Auth + JWT verification
+│       │   ├── middleware/       # validate, authenticate, rate limit, error handler
+│       │   └── modules/          # health, hotels, bookings, auth
+│       └── tests/                # vitest + supertest: unit, integration, overlap proof
+├── packages/
+│   └── shared/                   # Contract types and constants shared by the API and its clients
+├── docs/                         # Architecture, security, performance, style and changelog guides
+├── pnpm-workspace.yaml           # Workspace definition (apps/*, packages/*)
+├── tsconfig.base.json            # Shared compiler options for the Node packages
+├── eslint.config.mjs             # ESLint 9 flat config for apps/api and packages/shared
+├── vercel.json                   # Deploys apps/web (rootDirectory) with the pnpm workspace
+└── README.md
 ```
 
 ---
@@ -83,15 +86,23 @@ Built with **Next.js 16 (App Router)**, **React 19**, **TypeScript 6**, and **Ta
 
 ```bash
 # Clone the repository
-git clone https://github.com/RealEstate-Global/Booking-Stayro-App-F.git
+git clone https://github.com/AqarCode-Company/Booking-Stayro-App-F.git
 cd Booking-Stayro-App-F
 
-# Navigate to frontend and install dependencies
-cd frontend
+# Install every workspace from the root lockfile
 pnpm install
 
-# Start local development server with Turbopack
+# Optional: point the site at Supabase (publishable values only)
+cp apps/web/.env.example apps/web/.env.local
+
+# Optional: configure the API (Supabase project URL/keys + Postgres connection string)
+cp apps/api/.env.example apps/api/.env
+
+# Guest site with Turbopack
 pnpm dev
+
+# API on http://localhost:4000, in a second terminal
+pnpm dev:api
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
@@ -100,13 +111,19 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 ## 🛠️ CLI Commands
 
-| Command | Working Directory | Description |
+Every command runs from the repository root and fans out to the workspaces.
+
+| Command | Scope | Description |
 | :--- | :--- | :--- |
-| `pnpm dev` | `frontend/` | Launches Next.js dev server with Turbopack |
-| `pnpm build` | `frontend/` | Builds production bundle and prerenders 23 static pages |
-| `pnpm start` | `frontend/` | Runs production server on port 3000 |
-| `pnpm lint` | `frontend/` | Executes ESLint 9 checks |
-| `pnpm typecheck` | `frontend/` | Validates TypeScript types (`tsc --noEmit`) |
+| `pnpm dev` | `apps/web` | Next.js dev server with Turbopack (port 3000) |
+| `pnpm dev:api` | `apps/api` | Express dev server with `tsx watch` (port 4000) |
+| `pnpm build` | every workspace | Builds the site, the API and the shared contracts |
+| `pnpm lint` | every workspace | ESLint 9 |
+| `pnpm typecheck` | every workspace | `tsc --noEmit` |
+| `pnpm test` | every workspace | vitest + supertest (database tests skip without `DATABASE_URL`) |
+| `pnpm db:generate` | `apps/api` | Generates a Drizzle SQL migration from the schema |
+| `pnpm db:migrate` | `apps/api` | Applies pending migrations to `DATABASE_URL` |
+| `pnpm db:seed` | `apps/api` | Seeds hotels, rooms and rate plans from the site's demo catalog |
 
 ---
 

@@ -1,8 +1,9 @@
 version: 2
 updates:
-  # pnpm keeps compatibility with the npm ecosystem for lockfile updates
+  # One entry for the whole pnpm workspace: a single root lockfile covers
+  # apps/web, apps/api and packages/shared.
   - package-ecosystem: "npm"
-    directory: "/frontend"
+    directory: "/"
     schedule:
       interval: "weekly"
       day: "monday"
