@@ -37,7 +37,17 @@ export function HotelForm({ initial, pending, error, onSubmit, onCancel }: Hotel
   const [featured, setFeatured] = useState(initial?.featured ?? false);
   const [touched, setTouched] = useState(false);
 
-  const missing = !slug.trim() || !name.trim() || !city.trim() || !priceFromSar.trim();
+  // The API requires a description and a district in both languages, so the form
+  // asks for them here instead of letting the save fail with a 400.
+  const missing =
+    !slug.trim() ||
+    !name.trim() ||
+    !city.trim() ||
+    !priceFromSar.trim() ||
+    !districtAr.trim() ||
+    !districtEn.trim() ||
+    !descriptionAr.trim() ||
+    !descriptionEn.trim();
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -72,10 +82,10 @@ export function HotelForm({ initial, pending, error, onSubmit, onCancel }: Hotel
         <Field label="النجوم" htmlFor="hotel-stars">
           <Input id="hotel-stars" type="number" min={1} max={5} value={stars} onChange={(event) => setStars(event.target.value)} dir="ltr" />
         </Field>
-        <Field label="الحي (عربي)" htmlFor="hotel-district-ar">
+        <Field label="الحي (عربي)" htmlFor="hotel-district-ar" error={touched && !districtAr.trim() ? "مطلوب" : undefined}>
           <Input id="hotel-district-ar" value={districtAr} onChange={(event) => setDistrictAr(event.target.value)} />
         </Field>
-        <Field label="الحي (إنجليزي)" htmlFor="hotel-district-en">
+        <Field label="الحي (إنجليزي)" htmlFor="hotel-district-en" error={touched && !districtEn.trim() ? "مطلوب" : undefined}>
           <Input id="hotel-district-en" value={districtEn} onChange={(event) => setDistrictEn(event.target.value)} dir="ltr" />
         </Field>
         <Field
@@ -87,10 +97,10 @@ export function HotelForm({ initial, pending, error, onSubmit, onCancel }: Hotel
         </Field>
       </div>
 
-      <Field label="الوصف (عربي)" htmlFor="hotel-description-ar">
+      <Field label="الوصف (عربي)" htmlFor="hotel-description-ar" error={touched && !descriptionAr.trim() ? "مطلوب" : undefined}>
         <Textarea id="hotel-description-ar" rows={2} value={descriptionAr} onChange={(event) => setDescriptionAr(event.target.value)} />
       </Field>
-      <Field label="الوصف (إنجليزي)" htmlFor="hotel-description-en">
+      <Field label="الوصف (إنجليزي)" htmlFor="hotel-description-en" error={touched && !descriptionEn.trim() ? "مطلوب" : undefined}>
         <Textarea id="hotel-description-en" rows={2} value={descriptionEn} onChange={(event) => setDescriptionEn(event.target.value)} dir="ltr" />
       </Field>
 

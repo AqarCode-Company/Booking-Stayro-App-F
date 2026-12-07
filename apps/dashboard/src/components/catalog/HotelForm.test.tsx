@@ -13,6 +13,8 @@ describe("HotelForm", () => {
     fireEvent.change(screen.getByLabelText("السعر من (ريال)"), { target: { value: "620" } });
     fireEvent.change(screen.getByLabelText("الحي (عربي)"), { target: { value: "الشاطئ" } });
     fireEvent.change(screen.getByLabelText("الحي (إنجليزي)"), { target: { value: "Corniche" } });
+    fireEvent.change(screen.getByLabelText("الوصف (عربي)"), { target: { value: "فندق على الكورنيش" } });
+    fireEvent.change(screen.getByLabelText("الوصف (إنجليزي)"), { target: { value: "A hotel on the corniche." } });
     fireEvent.change(screen.getByLabelText("المرافق"), { target: { value: "wifi, parking ," } });
     fireEvent.click(screen.getByLabelText("فندق مميز"));
 
@@ -26,6 +28,7 @@ describe("HotelForm", () => {
       stars: 3,
       priceFromSar: 620,
       district: { ar: "الشاطئ", en: "Corniche" },
+      description: { ar: "فندق على الكورنيش", en: "A hotel on the corniche." },
       amenities: ["wifi", "parking"],
       featured: true,
     });
