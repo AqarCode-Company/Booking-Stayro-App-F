@@ -1,0 +1,5 @@
+{
+  "buildCommand": "pnpm --filter @stayro/dashboard build",
+  "outputDirectory": "apps/dashboard/dist",
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}

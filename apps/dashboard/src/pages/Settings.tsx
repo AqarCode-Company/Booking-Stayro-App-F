@@ -1,131 +1,34 @@
-import { User, Bell, Shield, Palette, Globe, CreditCard, HelpCircle } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { DepthCard, DepthCardContent, DepthCardHeader, DepthCardTitle, DepthCardDescription } from "@/components/ui/depth-card";
-import { Switch } from "@/components/ui/switch";
-
-const settingsSections = [
-  {
-    id: "profile",
-    icon: User,
-    title: "Profile Settings",
-    description: "Manage your account information",
-  },
-  {
-    id: "notifications",
-    icon: Bell,
-    title: "Notifications",
-    description: "Configure alert preferences",
-  },
-  {
-    id: "security",
-    icon: Shield,
-    title: "Security",
-    description: "Password and authentication",
-  },
-  {
-    id: "appearance",
-    icon: Palette,
-    title: "Appearance",
-    description: "Customize the interface",
-  },
-  {
-    id: "language",
-    icon: Globe,
-    title: "Language & Region",
-    description: "Set your locale preferences",
-  },
-  {
-    id: "billing",
-    icon: CreditCard,
-    title: "Billing",
-    description: "Manage subscription and payments",
-  },
-];
+import { useAuth } from "@/lib/auth";
 
 export default function Settings() {
+  const { session, signOut } = useAuth();
+
   return (
-    <div className="space-y-6 max-w-4xl">
-      {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-foreground">Settings</h1>
-        <p className="text-muted-foreground">Manage your account and preferences</p>
+    <div className="space-y-6">
+      <h1 className="text-2xl font-bold">الإعدادات</h1>
+
+      <div className="rounded-2xl border border-border bg-card p-5">
+        <p className="text-sm text-muted-foreground">الحساب الحالي</p>
+        <p className="mt-2 font-medium">{session?.user.email}</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          الصلاحية تُقرأ من قاعدة البيانات عند كل طلب، وتغييرها يسري فورًا.
+        </p>
+        <button
+          type="button"
+          onClick={() => void signOut()}
+          className="mt-4 rounded-lg border border-border px-3 py-1.5 text-sm transition-colors hover:border-destructive hover:text-destructive"
+        >
+          تسجيل الخروج
+        </button>
       </div>
 
-      {/* Settings Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {settingsSections.map((section, index) => (
-          <DepthCard
-            key={section.id}
-            className={cn("cursor-pointer animate-fade-in")}
-            style={{ animationDelay: `${index * 50}ms` } as React.CSSProperties}
-          >
-            <DepthCardContent className="p-5">
-              <div className="flex items-start gap-4">
-                <div className="p-3 rounded-xl bg-primary/10">
-                  <section.icon className="h-5 w-5 text-primary" />
-                </div>
-                <div className="flex-1">
-                  <h3 className="font-semibold text-foreground">{section.title}</h3>
-                  <p className="text-sm text-muted-foreground">{section.description}</p>
-                </div>
-              </div>
-            </DepthCardContent>
-          </DepthCard>
-        ))}
+      <div className="rounded-2xl border border-border bg-card p-5 text-sm text-muted-foreground">
+        <p className="font-medium text-foreground">مصدر البيانات</p>
+        <p className="mt-2">
+          كل ما في هذه اللوحة يأتي من واجهة <span className="font-mono text-xs">/api/admin</span> في تطبيق
+          الـ API، ويتم التحقق من جلسة Supabase عبر ترويسة Bearer. لا تُقرأ الجداول مباشرة من المتصفح.
+        </p>
       </div>
-
-      {/* Notifications Preview */}
-      <DepthCard>
-        <DepthCardHeader>
-          <DepthCardTitle>Notification Preferences</DepthCardTitle>
-          <DepthCardDescription>Choose what you want to be notified about</DepthCardDescription>
-        </DepthCardHeader>
-        <DepthCardContent>
-          <div className="space-y-4">
-            {[
-              { label: "New lead notifications", description: "Get notified when new leads are assigned", enabled: true },
-              { label: "Deal updates", description: "Updates on deal progress and status changes", enabled: true },
-              { label: "Appointment reminders", description: "Reminders before scheduled appointments", enabled: true },
-              { label: "Weekly reports", description: "Receive weekly performance summaries", enabled: false },
-              { label: "Marketing emails", description: "Tips and product updates", enabled: false },
-            ].map((item) => (
-              <div key={item.label} className="flex items-center justify-between p-4 rounded-xl hover:bg-muted/50 transition-colors">
-                <div>
-                  <p className="font-medium text-foreground">{item.label}</p>
-                  <p className="text-sm text-muted-foreground">{item.description}</p>
-                </div>
-                <Switch defaultChecked={item.enabled} />
-              </div>
-            ))}
-          </div>
-        </DepthCardContent>
-      </DepthCard>
-
-      {/* Help */}
-      <DepthCard gradient>
-        <DepthCardContent className="p-6">
-          <div className="flex items-center gap-4">
-            <div className="p-4 rounded-xl bg-primary/10">
-              <HelpCircle className="h-6 w-6 text-primary" />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-semibold text-foreground">Need Help?</h3>
-              <p className="text-sm text-muted-foreground">
-                Contact our support team or browse the documentation
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <Button variant="outline" className="rounded-xl">
-                Documentation
-              </Button>
-              <Button className="btn-primary-gradient rounded-xl">
-                Contact Support
-              </Button>
-            </div>
-          </div>
-        </DepthCardContent>
-      </DepthCard>
     </div>
   );
 }

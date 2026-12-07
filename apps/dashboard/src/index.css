@@ -2,114 +2,83 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Real Estate CRM - Electric Violet Design System */
-
+/* Stayro dashboard - same tokens as the guest site (apps/web) */
 @layer base {
   :root {
-    /* Electric Violet Palette */
-    --electric-violet-50: 250 245 255;
-    --electric-violet-100: 243 232 255;
-    --electric-violet-200: 233 213 255;
-    --electric-violet-300: 216 180 254;
-    --electric-violet-400: 192 132 252;
-    --electric-violet-500: 168 85 247;
-    --electric-violet-600: 147 51 234;
-    --electric-violet-700: 126 34 206;
-    --electric-violet-800: 107 33 168;
-    --electric-violet-900: 88 28 135;
-    --electric-violet-950: 59 7 100;
-
-    /* Semantic Colors */
-    --background: 0 0% 98%;
-    --foreground: 250 15% 15%;
+    --background: 12 33% 97%; /* #FAF6F5 warm off-white */
+    --foreground: 0 6% 14%; /* #262222 warm near-black */
 
     --card: 0 0% 100%;
-    --card-foreground: 250 15% 15%;
+    --card-foreground: 0 6% 14%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 250 15% 15%;
+    --popover-foreground: 0 6% 14%;
 
-    --primary: 270 91% 65%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 13 100% 59%; /* #FF5B2E Stayro orange */
+    --primary-foreground: 0 6% 14%;
 
-    --secondary: 250 30% 96%;
-    --secondary-foreground: 250 15% 25%;
+    --secondary: 10 3% 93%;
+    --secondary-foreground: 0 6% 14%;
 
-    --muted: 250 20% 95%;
-    --muted-foreground: 250 10% 45%;
+    --muted: 10 3% 93%;
+    --muted-foreground: 0 3% 41%; /* #6B6565 */
 
-    --accent: 270 80% 95%;
-    --accent-foreground: 270 91% 45%;
+    --accent: 13 100% 59%;
+    --accent-foreground: 0 6% 14%;
 
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 100%;
 
-    --success: 142 76% 36%;
+    --success: 152 55% 36%;
     --success-foreground: 0 0% 100%;
 
     --warning: 38 92% 50%;
-    --warning-foreground: 0 0% 100%;
+    --warning-foreground: 0 6% 14%;
 
-    --border: 250 20% 90%;
-    --input: 250 20% 90%;
-    --ring: 270 91% 65%;
+    --border: 9 4% 88%; /* #E4DEDD */
+    --input: 9 4% 88%;
+    --ring: 13 100% 59%;
 
-    --radius: 1rem;
+    --radius: 0.75rem;
 
-    /* Sidebar */
-    --sidebar-background: 250 25% 12%;
-    --sidebar-foreground: 250 10% 85%;
-    --sidebar-primary: 270 91% 65%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 250 25% 18%;
-    --sidebar-accent-foreground: 250 10% 95%;
-    --sidebar-border: 250 20% 20%;
-    --sidebar-ring: 270 91% 65%;
-
-    /* Custom Shadows */
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(147, 51, 234, 0.08);
-    --shadow-card-hover: 0 2px 4px rgba(0, 0, 0, 0.06), 0 8px 24px rgba(147, 51, 234, 0.15);
-    --shadow-elevated: 0 4px 6px rgba(0, 0, 0, 0.05), 0 12px 32px rgba(147, 51, 234, 0.12);
-    --shadow-modal: 0 8px 16px rgba(0, 0, 0, 0.08), 0 24px 48px rgba(147, 51, 234, 0.18);
-    --shadow-inset: inset 0 2px 4px rgba(0, 0, 0, 0.06);
-
-    /* Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(270 91% 65%) 0%, hsl(280 85% 55%) 100%);
-    --gradient-primary-hover: linear-gradient(135deg, hsl(270 91% 60%) 0%, hsl(280 85% 50%) 100%);
-    --gradient-subtle: linear-gradient(180deg, hsl(270 80% 98%) 0%, hsl(270 60% 96%) 100%);
-    --gradient-sidebar: linear-gradient(180deg, hsl(250 25% 14%) 0%, hsl(250 25% 10%) 100%);
+    --sidebar-background: 12 33% 97%;
+    --sidebar-foreground: 0 6% 14%;
+    --sidebar-primary: 13 100% 59%;
+    --sidebar-primary-foreground: 0 6% 14%;
+    --sidebar-accent: 10 3% 93%;
+    --sidebar-accent-foreground: 0 6% 14%;
+    --sidebar-border: 9 4% 88%;
+    --sidebar-ring: 13 100% 59%;
   }
 
   .dark {
-    --background: 250 25% 8%;
-    --foreground: 250 10% 95%;
-
-    --card: 250 25% 12%;
-    --card-foreground: 250 10% 95%;
-
-    --popover: 250 25% 12%;
-    --popover-foreground: 250 10% 95%;
-
-    --primary: 270 91% 65%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 250 25% 18%;
-    --secondary-foreground: 250 10% 90%;
-
-    --muted: 250 20% 20%;
-    --muted-foreground: 250 10% 60%;
-
-    --accent: 270 60% 25%;
-    --accent-foreground: 270 80% 85%;
-
-    --border: 250 20% 22%;
-    --input: 250 20% 22%;
-    --ring: 270 91% 65%;
-
-    --sidebar-background: 250 30% 6%;
-    --sidebar-foreground: 250 10% 85%;
-    --sidebar-accent: 250 25% 12%;
-    --sidebar-border: 250 20% 15%;
+    --background: 0 6% 9%;
+    --foreground: 12 33% 97%;
+    --card: 0 5% 12%;
+    --card-foreground: 12 33% 97%;
+    --popover: 0 5% 12%;
+    --popover-foreground: 12 33% 97%;
+    --primary: 13 100% 59%;
+    --primary-foreground: 0 6% 14%;
+    --secondary: 0 4% 17%;
+    --secondary-foreground: 12 33% 97%;
+    --muted: 0 4% 17%;
+    --muted-foreground: 9 6% 65%;
+    --accent: 13 100% 59%;
+    --accent-foreground: 0 6% 14%;
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 4% 20%;
+    --input: 0 4% 20%;
+    --ring: 13 100% 59%;
+    --sidebar-background: 0 6% 9%;
+    --sidebar-foreground: 12 33% 97%;
+    --sidebar-primary: 13 100% 59%;
+    --sidebar-primary-foreground: 0 6% 14%;
+    --sidebar-accent: 0 4% 17%;
+    --sidebar-accent-foreground: 12 33% 97%;
+    --sidebar-border: 0 4% 20%;
+    --sidebar-ring: 13 100% 59%;
   }
 }
 
@@ -117,123 +86,8 @@
   * {
     @apply border-border;
   }
-
   body {
-    @apply bg-background text-foreground antialiased;
-    font-feature-settings: "rlig" 1, "calt" 1;
-  }
-}
-
-@layer components {
-  /* Depth Card System */
-  .card-depth {
-    @apply bg-card rounded-2xl border border-border/50 transition-all duration-200;
-    box-shadow: var(--shadow-card);
-  }
-
-  .card-depth:hover {
-    box-shadow: var(--shadow-card-hover);
-    @apply border-primary/20;
-  }
-
-  .card-depth-elevated {
-    @apply bg-card rounded-2xl border border-border/50;
-    box-shadow: var(--shadow-elevated);
-  }
-
-  /* Gradient Buttons */
-  .btn-primary-gradient {
-    background: var(--gradient-primary);
-    @apply text-white font-medium rounded-xl px-4 py-2.5 transition-all duration-200;
-    box-shadow: 0 2px 8px rgba(147, 51, 234, 0.3);
-  }
-
-  .btn-primary-gradient:hover {
-    background: var(--gradient-primary-hover);
-    box-shadow: 0 4px 16px rgba(147, 51, 234, 0.4);
-    transform: translateY(-1px);
-  }
-
-  /* Input with Inset Shadow */
-  .input-depth {
-    @apply bg-background rounded-xl border border-border px-4 py-2.5 transition-all duration-200;
-    box-shadow: var(--shadow-inset);
-  }
-
-  .input-depth:focus {
-    @apply border-primary ring-2 ring-primary/20 outline-none;
-  }
-
-  /* Sidebar Styles */
-  .sidebar-gradient {
-    background: var(--gradient-sidebar);
-  }
-
-  /* Badge Variants */
-  .badge-success {
-    @apply bg-success/10 text-success border border-success/20 rounded-full px-2.5 py-0.5 text-xs font-medium;
-  }
-
-  .badge-warning {
-    @apply bg-warning/10 text-warning border border-warning/20 rounded-full px-2.5 py-0.5 text-xs font-medium;
-  }
-
-  .badge-primary {
-    @apply bg-primary/10 text-primary border border-primary/20 rounded-full px-2.5 py-0.5 text-xs font-medium;
-  }
-
-  /* Kanban Card */
-  .kanban-card {
-    @apply bg-card rounded-xl border border-border/50 p-4 transition-all duration-200 cursor-grab;
-    box-shadow: var(--shadow-card);
-  }
-
-  .kanban-card:hover {
-    box-shadow: var(--shadow-card-hover);
-    @apply border-primary/30;
-  }
-
-  .kanban-card:active {
-    @apply cursor-grabbing;
-  }
-
-  /* Skeleton Loader */
-  .skeleton {
-    @apply bg-muted rounded-lg animate-pulse;
-  }
-}
-
-@layer utilities {
-  .text-gradient {
-    @apply bg-clip-text text-transparent;
-    background: var(--gradient-primary);
-  }
-
-  .border-gradient {
-    border-image: var(--gradient-primary) 1;
-  }
-
-  /* Smooth scrollbar */
-  .scrollbar-thin {
-    scrollbar-width: thin;
-    scrollbar-color: hsl(var(--muted)) transparent;
-  }
-
-  .scrollbar-thin::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-  }
-
-  .scrollbar-thin::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: hsl(var(--muted-foreground) / 0.3);
-    border-radius: 3px;
-  }
-
-  .scrollbar-thin::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--muted-foreground) / 0.5);
+    @apply bg-background text-foreground;
+    font-family: "Tajawal", ui-sans-serif, system-ui, sans-serif;
   }
 }
