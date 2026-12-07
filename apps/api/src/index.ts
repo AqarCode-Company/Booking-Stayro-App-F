@@ -18,7 +18,7 @@ async function main(): Promise<void> {
 
   const app = createApp();
   const server = app.listen(env.port, () => {
-    logger.info({ port: env.port, environment: env.nodeEnv }, "Stayro API listening");
+    logger.info("Stayro API listening");
   });
 
   if (env.databaseUrl) {

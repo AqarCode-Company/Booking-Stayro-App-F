@@ -1,5 +1,4 @@
 import compression from "compression";
-import cookieParser from "cookie-parser";
 import cors from "cors";
 import express, { type Express } from "express";
 import helmet from "helmet";
@@ -35,7 +34,6 @@ export function createApp(): Express {
   );
   app.use(compression());
   app.use(express.json({ limit: "100kb" }));
-  app.use(cookieParser());
   app.use(pinoHttp({ logger, autoLogging: !env.isTest }));
 
   // Root mirrors the Duset API so a deploy check can hit either path.

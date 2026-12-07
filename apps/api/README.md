@@ -70,7 +70,7 @@ All responses are JSON. Collections are `{ data, meta }`, single resources `{ da
 | POST | `/api/auth/forgot-password` | – | Always 202, never reveals whether the address exists |
 | POST | `/api/auth/reset-password` | Bearer (recovery) | Completes a recovery link |
 | GET | `/api/auth/me` | Bearer | The signed-in guest |
-| POST | `/api/auth/logout` | – | Clears the session cookies |
+| POST | `/api/auth/logout` | – | No-op server-side; the client discards its token |
 | POST | `/api/bookings` | Bearer | Server prices the stay, generates `STY-XXXXXX`, 409 on overlap |
 | GET | `/api/bookings` | Bearer | The guest's own bookings |
 | GET | `/api/bookings/:reference` | Bearer | Own booking only; anyone else gets 404 |

@@ -2,7 +2,7 @@
   "name": "@stayro/api",
   "version": "0.1.0",
   "private": true,
-  "description": "Stayro API — Express service for hotels, availability and bookings",
+  "description": "Stayro API \u2014 Express service for hotels, availability and bookings",
   "type": "module",
   "main": "dist/index.js",
   "engines": {
@@ -23,7 +23,6 @@
   "dependencies": {
     "@stayro/shared": "workspace:*",
     "compression": "^1.8.2",
-    "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",
     "date-fns": "^4.4.0",
     "dotenv": "^18.0.10",
@@ -39,7 +38,6 @@
   },
   "devDependencies": {
     "@types/compression": "^1.8.1",
-    "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.19",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",

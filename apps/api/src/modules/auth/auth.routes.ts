@@ -1,6 +1,5 @@
 import { Router } from "express";
 import type { AuthSession, Guest, SignUpResult, Single } from "@stayro/shared";
-import { env } from "../../config/env.js";
 import { ensureGuest, toGuestDto } from "../../lib/guests.js";
 import { HttpError } from "../../lib/http-error.js";
 import { supabaseAuth, type SupabaseAuthResult } from "../../lib/supabase.js";
@@ -21,16 +20,6 @@ import {
 
 export const authRouter: Router = Router();
 
-const ACCESS_COOKIE = "stayro_access_token";
-const REFRESH_COOKIE = "stayro_refresh_token";
-
-const cookieOptions = {
-  httpOnly: true,
-  secure: env.isProduction,
-  sameSite: "lax" as const,
-  path: "/",
-};
-
 function toSession(result: SupabaseAuthResult, guest: Guest): AuthSession | null {
   if (!result.session) return null;
   return {
@@ -40,20 +29,6 @@ function toSession(result: SupabaseAuthResult, guest: Guest): AuthSession | null
     tokenType: result.session.token_type,
     guest,
   };
-}
-
-function setSessionCookies(
-  response: { cookie: (name: string, value: string, options: object) => void },
-  session: AuthSession,
-): void {
-  response.cookie(ACCESS_COOKIE, session.accessToken, {
-    ...cookieOptions,
-    maxAge: session.expiresIn * 1000,
-  });
-  response.cookie(REFRESH_COOKIE, session.refreshToken, {
-    ...cookieOptions,
-    maxAge: 30 * 24 * 60 * 60 * 1000,
-  });
 }
 
 /** POST /api/auth/register — creates the Supabase Auth user and the guest profile. */
@@ -67,7 +42,6 @@ authRouter.post("/register", validate({ body: registerBody }), async (request, r
   }));
 
   const session = toSession(result, guest);
-  if (session) setSessionCookies(response, session);
 
   const payload: Single<SignUpResult> = {
     data: {
@@ -100,7 +74,6 @@ authRouter.post("/login", validate({ body: loginBody }), async (request, respons
   if (!session) {
     throw new HttpError(502, "Supabase Auth returned no session for a password sign-in.");
   }
-  setSessionCookies(response, session);
 
   const payload: Single<AuthSession> = { data: session };
   response.json(payload);
@@ -125,7 +98,6 @@ authRouter.post("/refresh", validate({ body: refreshBody }), async (request, res
   if (!session) {
     throw new HttpError(502, "Supabase Auth returned no session for a refresh.");
   }
-  setSessionCookies(response, session);
 
   const payload: Single<AuthSession> = { data: session };
   response.json(payload);
@@ -164,9 +136,11 @@ authRouter.get("/me", authenticate, async (request, response) => {
   response.json(payload);
 });
 
-/** POST /api/auth/logout — clears the session cookies. Tokens stay valid until they expire. */
+/**
+ * POST /api/auth/logout — nothing to clear server-side: the session lives in the
+ * client and the tokens are stateless until they expire. Kept so the web app has
+ * one call to make after `supabase.auth.signOut()`.
+ */
 authRouter.post("/logout", (_request, response) => {
-  response.clearCookie(ACCESS_COOKIE, cookieOptions);
-  response.clearCookie(REFRESH_COOKIE, cookieOptions);
   response.status(204).end();
 });
