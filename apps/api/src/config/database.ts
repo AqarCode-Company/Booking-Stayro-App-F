@@ -9,10 +9,13 @@ let database: NodePgDatabase<typeof schema> | undefined;
 
 export function getPool(): pg.Pool {
   if (!pool) {
+    // Serverless hosts (Vercel) run many short-lived instances, so the pool has to
+    // stay small and give connections back quickly; a long-running server keeps the
+    // defaults and can raise PG_POOL_MAX.
     pool = new pg.Pool({
       connectionString: requireDatabaseUrl(),
-      max: 10,
-      idleTimeoutMillis: 30_000,
+      max: Number(process.env.PG_POOL_MAX ?? 10),
+      idleTimeoutMillis: Number(process.env.PG_POOL_IDLE_MS ?? 30_000),
       connectionTimeoutMillis: 10_000,
     });
     pool.on("error", (error) => {

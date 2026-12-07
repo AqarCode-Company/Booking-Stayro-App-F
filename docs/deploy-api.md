@@ -1,51 +1,57 @@
-# Deploying the API
+# Deploying the API on Vercel (free plan)
 
-The API is a long-lived Express server. Two paths work; the app code is the same in both.
+The API is Express. Vercel runs functions, not servers, so `apps/api/api/index.js`
+hands Vercel the Express app itself (no `app.listen`), and `apps/api/vercel.json`
+sends every path to that one function. Middleware, routing, auth and error handling
+are the same code that runs locally.
 
-## Path A - Vercel (serverless function)
+Verified locally by serving the exported handler with `node:http` and calling it:
+`/api/health` 200, `/api/hotels?limit=1` 200 with `total: 12`,
+`/api/admin/overview` 401 without a token.
 
-Ready on the `chore/api-deploy-paths` branch: `apps/api/api/index.js` (the function
-entry, which hands Vercel the Express app) and `apps/api/vercel.json` (build command
-and the catch-all rewrite to that function).
+## Settings, in this order
 
-Project settings:
+1. **Framework Preset: Other.** This is the field that produced `NEXT_NO_VERSION`;
+   Next.js was selected for an Express project.
+2. **Root Directory: `apps/api`.**
+3. **Build Command:** leave the field empty so `apps/api/vercel.json` wins
+   (`pnpm --filter @stayro/api build`).
+4. **Output Directory:** leave empty.
+5. **Install Command:** leave empty (`pnpm install --frozen-lockfile` from vercel.json).
+6. **Include files outside the root directory:** on. The workspace lockfile and
+   `packages/shared` sit at the repo root.
+7. **Environment Variables:** the list below, for Production and Preview.
+8. Redeploy. Then set `VITE_API_URL` on the dashboard project to this deployment's
+   URL and redeploy the dashboard.
 
-| Setting | Value |
+## Environment variables
+
+| Name | Where the value comes from |
 | --- | --- |
-| Framework Preset | **Other** (not Next.js) |
-| Root Directory | `apps/api` |
-| Build Command | from `apps/api/vercel.json`: `pnpm --filter @stayro/api build` |
-| Output Directory | none (leave empty) |
-| Install Command | `pnpm install --frozen-lockfile` |
-| Include files outside the root directory | enabled (the workspace lockfile lives at the repo root) |
-
-Limit worth knowing: a serverless function has a request timeout (10s on the free plan)
-and no in-process state, so the rate limiter and the pino log are per-instance.
-
-## Path B - Railway / Render / Fly (container)
-
-Ready on the same branch: `apps/api/Dockerfile` and `apps/api/.dockerignore`.
-
-- Build: the Dockerfile (build context must be the repo root, because the workspace
-  lockfile and `packages/shared` sit there).
-- Start command: `node dist/index.js` (the image's CMD).
-- Port: the server reads `PORT`; Railway and Render inject it, Fly needs
-  `internal_port = 4000` or `PORT=4000` in `fly.toml`.
-- Health check path: `/api/health`, which answers `{ "status": "ok", "uptime": ... }`.
-
-## Environment variables (both paths)
-
-| Variable | Notes |
-| --- | --- |
-| `DATABASE_URL` | Supabase Postgres pooler connection string. Append `?sslmode=no-verify` if the host presents a certificate the runtime does not trust. |
-| `SUPABASE_URL` | `https://rasuomelfxcbmoaaaozv.supabase.co` |
-| `SUPABASE_ANON_KEY` | anon key. Never the service-role key. |
-| `SUPABASE_JWT_SECRET` | project JWT secret, used to verify access tokens |
+| `DATABASE_URL` | Supabase dashboard, Project Settings, Database, Connection string (pooler). Keep `?sslmode=require`. |
+| `SUPABASE_URL` | Supabase dashboard, Project Settings, API: `https://rasuomelfxcbmoaaaozv.supabase.co` |
+| `SUPABASE_ANON_KEY` | Same page, the `anon` public key. Never the `service_role` key. |
+| `SUPABASE_JWT_SECRET` | Project Settings, API, JWT Settings, JWT Secret |
 | `SUPABASE_JWT_AUDIENCE` | `authenticated` |
-| `CORS_ORIGIN` | comma-separated: `https://dashboard-stayro.vercel.app,https://stayro-app.vercel.app,http://localhost:3000` |
+| `CORS_ORIGIN` | `https://dashboard-stayro.vercel.app,https://stayro-app.vercel.app` (add `http://localhost:3000` if you want a local dashboard to reach the deployed API) |
 | `NODE_ENV` | `production` |
 | `LOG_LEVEL` | `info` |
-| `PORT` | container hosts only; Vercel sets its own |
+| `PG_POOL_MAX` | `2`. One function instance should hold very few connections. |
+| `PG_POOL_IDLE_MS` | `5000`, so a connection is returned before the instance freezes. |
 
-After the API has a public URL, set `VITE_API_URL` on the dashboard's Vercel project to
-that URL and redeploy the dashboard.
+## What changes on serverless, plainly
+
+- **Rate limiting is per instance.** The limiter keeps its counters in memory, and
+  Vercel runs several instances that freeze between requests, so the real limit is
+  "300 per 15 minutes per instance", not per API. Treat it as a rough brake. A shared
+  counter needs a store both instances can see (Upstash Redis or Postgres), which is
+  a follow-up, not something this branch does.
+- **The pg pool is per instance.** Defaults are now `PG_POOL_MAX` (2 on Vercel) and
+  `PG_POOL_IDLE_MS` (5s), because a frozen instance that keeps ten idle connections
+  will exhaust Supabase's pooler. `sslmode=require` stays in the connection string.
+- **Function limits.** `maxDuration` is 10 seconds (the Hobby ceiling) and memory
+  1024 MB in `vercel.json`. Anything that outlives a request (queues, cron, image
+  post-processing) cannot live here.
+- **Cold starts.** A request after an idle period pays for a new instance and a new
+  connection; expect the first call after a quiet spell to be slower.
+- **Logs** are per invocation in Vercel's log view, not a long-lived pino stream.
