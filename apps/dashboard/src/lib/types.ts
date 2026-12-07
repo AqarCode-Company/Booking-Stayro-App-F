@@ -79,3 +79,43 @@ export interface Paginated<T> {
 export interface Single<T> {
   data: T;
 }
+
+export interface Room {
+  id: string;
+  slug: string;
+  name: LocalizedText;
+  capacity: number;
+  bedType: string;
+  sizeSqm: number | null;
+  amenities: string[];
+  images: string[];
+  ratePlans: RatePlan[];
+}
+
+export interface RatePlan {
+  id: string;
+  code: string;
+  name: LocalizedText;
+  pricePerNightSar: number;
+  minNights: number;
+  refundable: boolean;
+  breakfastIncluded: boolean;
+  cancellationPolicy: string | null;
+}
+
+export interface HotelDetail {
+  id: string;
+  slug: string;
+  name: string;
+  city: string;
+  district: LocalizedText;
+  stars: number;
+  rating: number;
+  reviewsCount: number;
+  priceFromSar: number;
+  amenities: string[];
+  images: string[];
+  description: LocalizedText;
+  featured: boolean;
+  rooms: Room[];
+}

@@ -1,14 +1,30 @@
-import { useQuery } from "@tanstack/react-query";
-import { Building2, Star } from "lucide-react";
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Building2, Plus, Star } from "lucide-react";
 import { EmptyState } from "@/components/common/EmptyState";
 import { PageHeader } from "@/components/common/PageHeader";
+import { Sheet } from "@/components/common/Sheet";
 import { Skeleton } from "@/components/common/Skeleton";
-import { api } from "@/lib/api";
+import { HotelForm } from "@/components/catalog/HotelForm";
+import { HotelPanel } from "@/components/catalog/HotelPanel";
+import { api, type HotelInput } from "@/lib/api";
 
 export default function Hotels() {
+  const [openSlug, setOpenSlug] = useState<string | null>(null);
+  const [creating, setCreating] = useState(false);
+  const queryClient = useQueryClient();
+
   const { data, isPending, error } = useQuery({
     queryKey: ["admin", "hotels"],
     queryFn: () => api.hotels({ limit: 50 }),
+  });
+
+  const create = useMutation({
+    mutationFn: (input: HotelInput) => api.createHotel(input),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["admin", "hotels"] });
+      setCreating(false);
+    },
   });
 
   const description = data
@@ -17,7 +33,19 @@ export default function Hotels() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="الفنادق والغرف" description={description} />
+      <PageHeader
+        title="الفنادق والغرف"
+        description={description}
+        actions={
+          <button
+            type="button"
+            onClick={() => setCreating(true)}
+            className="flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-sm font-medium text-primary-foreground"
+          >
+            <Plus className="size-4" /> فندق جديد
+          </button>
+        }
+      />
 
       {error ? <p className="text-sm text-destructive">{error.message}</p> : null}
 
@@ -34,7 +62,12 @@ export default function Hotels() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {data?.data.map((hotel) => (
-            <div key={hotel.id} className="rounded-2xl border border-border bg-card p-5">
+            <button
+              key={hotel.id}
+              type="button"
+              onClick={() => setOpenSlug(hotel.slug)}
+              className="rounded-2xl border border-border bg-card p-5 text-start transition-colors hover:border-primary/40"
+            >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <p className="truncate font-bold">{hotel.name}</p>
@@ -66,10 +99,26 @@ export default function Hotels() {
                   <dd className="mt-0.5 font-bold">{hotel.bookingsCount}</dd>
                 </div>
               </dl>
-            </div>
+            </button>
           ))}
         </div>
       )}
+
+      <Sheet
+        open={creating}
+        onOpenChange={setCreating}
+        title="فندق جديد"
+        description="يظهر في موقع الضيوف فور الحفظ."
+      >
+        <HotelForm
+          pending={create.isPending}
+          error={create.error?.message}
+          onSubmit={(input) => create.mutate(input)}
+          onCancel={() => setCreating(false)}
+        />
+      </Sheet>
+
+      <HotelPanel slug={openSlug} onOpenChange={(open) => (open ? undefined : setOpenSlug(null))} />
     </div>
   );
 }

@@ -4,7 +4,11 @@ import type {
   AdminGuest,
   AdminHotelSummary,
   AdminOverview,
+  HotelDetail,
+  LocalizedText,
   Paginated,
+  RatePlan,
+  Room,
   Single,
 } from "./types";
 
@@ -68,6 +72,45 @@ export interface BookingsQuery {
   offset?: number;
 }
 
+export interface HotelInput {
+  slug: string;
+  name: string;
+  city: string;
+  district: LocalizedText;
+  stars: number;
+  priceFromSar: number;
+  description: LocalizedText;
+  amenities?: string[];
+  images?: string[];
+  featured?: boolean;
+  rating?: number;
+  reviewsCount?: number;
+}
+
+export interface RoomInput {
+  slug: string;
+  name: LocalizedText;
+  capacity: number;
+  bedType: string;
+  sizeSqm?: number | null;
+  amenities?: string[];
+  images?: string[];
+}
+
+export interface RatePlanInput {
+  code: string;
+  name: LocalizedText;
+  pricePerNightSar: number;
+  minNights?: number;
+  refundable?: boolean;
+  breakfastIncluded?: boolean;
+  cancellationPolicy?: string | null;
+}
+
+type HotelPatch = Partial<HotelInput>;
+type RoomPatch = Partial<RoomInput>;
+type RatePlanPatch = Partial<RatePlanInput>;
+
 export const api = {
   overview: () => request<Single<AdminOverview>>("/api/admin/overview"),
 
@@ -88,4 +131,58 @@ export const api = {
 
   hotels: (params: { q?: string; limit?: number; offset?: number } = {}) =>
     request<Paginated<AdminHotelSummary>>(`/api/admin/hotels${query({ ...params })}`),
+
+  /** The public detail shape, which is what carries the rooms and their rate plans. */
+  hotel: (slug: string) => request<Single<HotelDetail>>(`/api/hotels/${encodeURIComponent(slug)}`),
+
+  createHotel: (body: HotelInput) =>
+    request<Single<HotelDetail>>("/api/admin/catalog/hotels", {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  updateHotel: (slug: string, body: HotelPatch) =>
+    request<Single<HotelDetail>>(`/api/admin/catalog/hotels/${encodeURIComponent(slug)}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    }),
+
+  deleteHotel: (slug: string) =>
+    request<Single<{ slug: string }>>(`/api/admin/catalog/hotels/${encodeURIComponent(slug)}`, {
+      method: "DELETE",
+    }),
+
+  createRoom: (hotelSlug: string, body: RoomInput) =>
+    request<Single<Room>>(`/api/admin/catalog/hotels/${encodeURIComponent(hotelSlug)}/rooms`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  updateRoom: (id: string, body: RoomPatch) =>
+    request<Single<Room>>(`/api/admin/catalog/rooms/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    }),
+
+  deleteRoom: (id: string) =>
+    request<Single<{ id: string }>>(`/api/admin/catalog/rooms/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
+
+  createRatePlan: (roomId: string, body: RatePlanInput) =>
+    request<Single<RatePlan>>(`/api/admin/catalog/rooms/${encodeURIComponent(roomId)}/rate-plans`, {
+      method: "POST",
+      body: JSON.stringify(body),
+    }),
+
+  updateRatePlan: (id: string, body: RatePlanPatch) =>
+    request<Single<RatePlan>>(`/api/admin/catalog/rate-plans/${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      body: JSON.stringify(body),
+    }),
+
+  deleteRatePlan: (id: string) =>
+    request<Single<{ id: string }>>(`/api/admin/catalog/rate-plans/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+    }),
 };

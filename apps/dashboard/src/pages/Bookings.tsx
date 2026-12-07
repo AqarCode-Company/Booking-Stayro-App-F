@@ -6,6 +6,7 @@ import { FilterSelect } from "@/components/common/FilterSelect";
 import { PageHeader } from "@/components/common/PageHeader";
 import { SearchInput } from "@/components/common/SearchInput";
 import { StatusChip } from "@/components/common/StatusChip";
+import { BookingDrawer } from "@/components/booking/BookingDrawer";
 import { api } from "@/lib/api";
 import type { AdminBooking } from "@/lib/types";
 
@@ -30,6 +31,7 @@ function guestsLine(booking: AdminBooking): string {
 export default function Bookings() {
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
+  const [openReference, setOpenReference] = useState<string | null>(null);
   const queryClient = useQueryClient();
 
   const { data, isPending, error } = useQuery({
@@ -53,7 +55,10 @@ export default function Bookings() {
     booking.status === "confirmed" ? (
       <button
         type="button"
-        onClick={() => cancel.mutate(booking.reference)}
+        onClick={(event) => {
+          event.stopPropagation();
+          cancel.mutate(booking.reference);
+        }}
         disabled={cancel.isPending}
         className={
           block
@@ -99,7 +104,25 @@ export default function Bookings() {
     },
     { key: "total", header: "الإجمالي", className: "whitespace-nowrap", cell: (b) => money(b) },
     { key: "status", header: "الحالة", cell: (b) => <StatusChip status={b.status} /> },
-    { key: "actions", header: "", cell: (b) => cancelButton(b, false) },
+    {
+      key: "actions",
+      header: "",
+      cell: (b) => (
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={(event) => {
+              event.stopPropagation();
+              setOpenReference(b.reference);
+            }}
+            className="rounded-lg border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:bg-secondary"
+          >
+            التفاصيل
+          </button>
+          {cancelButton(b, false)}
+        </div>
+      ),
+    },
   ];
 
   return (
@@ -122,6 +145,7 @@ export default function Bookings() {
         columns={columns}
         rows={data?.data ?? []}
         rowKey={(booking) => booking.id}
+        onRowClick={(booking) => setOpenReference(booking.reference)}
         loading={isPending}
         emptyMessage="لا توجد حجوزات مطابقة."
         card={(booking) => (
@@ -161,6 +185,8 @@ export default function Bookings() {
           </>
         )}
       />
+
+      <BookingDrawer reference={openReference} onOpenChange={(open) => (open ? undefined : setOpenReference(null))} />
 
       <p className="flex items-center gap-2 text-xs text-muted-foreground">
         <CalendarCheck className="size-3.5" />
