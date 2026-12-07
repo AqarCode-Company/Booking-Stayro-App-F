@@ -9,6 +9,7 @@ import { HttpError } from "./lib/http-error.js";
 import { errorHandler, notFoundHandler } from "./middleware/error-handler.js";
 import { apiLimiter, authLimiter } from "./middleware/rate-limit.js";
 import { adminRouter } from "./modules/admin/admin.routes.js";
+import { catalogRouter } from "./modules/catalog/catalog.routes.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
 import { bookingsRouter } from "./modules/bookings/bookings.routes.js";
 import { healthRouter } from "./modules/health/health.routes.js";
@@ -47,6 +48,7 @@ export function createApp(): Express {
   app.use("/api/auth", authLimiter, authRouter);
   app.use("/api/hotels", hotelsRouter);
   app.use("/api/bookings", bookingsRouter);
+  app.use("/api/admin/catalog", catalogRouter);
   app.use("/api/admin", adminRouter);
 
   app.use(notFoundHandler);

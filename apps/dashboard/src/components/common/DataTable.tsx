@@ -18,6 +18,8 @@ interface DataTableProps<T> {
   card: (row: T) => ReactNode;
   loading?: boolean;
   emptyMessage?: string;
+  /** Makes every row and card open the row's detail view. */
+  onRowClick?: (row: T) => void;
 }
 
 /**
@@ -31,6 +33,7 @@ export function DataTable<T>({
   card,
   loading = false,
   emptyMessage = "لا توجد بيانات.",
+  onRowClick,
 }: DataTableProps<T>) {
   if (loading) {
     return (
@@ -57,7 +60,14 @@ export function DataTable<T>({
     <>
       <div className="space-y-3 lg:hidden">
         {rows.map((row) => (
-          <div key={rowKey(row)} className="rounded-2xl border border-border bg-card p-4">
+          <div
+            key={rowKey(row)}
+            onClick={onRowClick ? () => onRowClick(row) : undefined}
+            className={cn(
+              "rounded-2xl border border-border bg-card p-4",
+              onRowClick && "cursor-pointer transition-colors hover:border-primary/40",
+            )}
+          >
             {card(row)}
           </div>
         ))}
@@ -76,7 +86,14 @@ export function DataTable<T>({
           </thead>
           <tbody>
             {rows.map((row) => (
-              <tr key={rowKey(row)} className="border-b border-border/60 last:border-0">
+              <tr
+                key={rowKey(row)}
+                onClick={onRowClick ? () => onRowClick(row) : undefined}
+                className={cn(
+                  "border-b border-border/60 last:border-0",
+                  onRowClick && "cursor-pointer transition-colors hover:bg-secondary/40",
+                )}
+              >
                 {columns.map((column) => (
                   <td key={column.key} className={cn("px-4 py-3", column.className)}>
                     {column.cell(row)}
