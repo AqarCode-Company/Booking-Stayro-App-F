@@ -118,10 +118,20 @@ export const guests = pgTable(
     email: text("email").notNull().unique(),
     fullName: text("full_name").notNull(),
     phone: text("phone"),
+    /**
+     * App-level role: "guest" can book, "staff" can use /api/admin. Kept here
+     * rather than in a JWT claim so access is revoked by one UPDATE, not by
+     * waiting for a token to expire.
+     */
+    role: text("role").notNull().default("guest"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (table) => [index("guests_email_idx").on(table.email)],
+  (table) => [
+    index("guests_email_idx").on(table.email),
+    index("guests_role_idx").on(table.role),
+    check("guests_role_check", sql`${table.role} in ('guest', 'staff')`),
+  ],
 );
 
 export const bookings = pgTable(

@@ -5,10 +5,9 @@ The production frontend is the Next.js app in `apps/web`, deployed anywhere Next
 ## Local production check
 
 ```bash
-cd frontend
-pnpm install
-pnpm build      # optimized build (Turbopack, static prerender)
-pnpm start      # http://localhost:3000
+pnpm install            # at the repo root; one lockfile for every workspace
+pnpm --filter @stayro/web build     # optimized build (Turbopack, static prerender)
+pnpm --filter @stayro/web start     # http://localhost:3000
 ```
 
 ## Vercel (recommended)
@@ -19,6 +18,16 @@ pnpm start      # http://localhost:3000
 4. Node.js version ≥ 20.9 (`engines` is enforced).
 
 The app needs **no environment variables** — everything (brand, catalog, contacts) is static/config data. When the backend lands, add its URL as `NEXT_PUBLIC_API_URL`.
+
+## The dashboard (`apps/dashboard`)
+
+Not in the repo yet. When it lands it is a second front end against the same API and needs:
+
+1. Its own Vercel project (or any static/Node host) with **Root Directory** set to `apps/dashboard`, exactly like the site.
+2. `NEXT_PUBLIC_API_URL` (or the equivalent for its framework) pointing at the API's public URL.
+3. Its origin added to the API's `CORS_ORIGIN`, both the deployed URL and `http://localhost:<dev port>`.
+
+No CI change is needed: `.github/workflows/code-quality.yml` runs `pnpm -r --if-present <task>`, so a new workspace package is linted, typechecked, built and tested automatically.
 
 ## Docker / self-hosted
 

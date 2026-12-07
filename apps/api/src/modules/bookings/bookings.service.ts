@@ -9,7 +9,7 @@ import type { AuthenticatedGuest } from "../../lib/jwt.js";
 import { priceStay } from "../../lib/pricing.js";
 import { generateBookingReference, isExclusionViolation, isUniqueViolation } from "../../lib/reference.js";
 
-const bookingSelection = {
+export const bookingSelection = {
   id: bookings.id,
   reference: bookings.reference,
   status: bookings.status,
@@ -38,7 +38,7 @@ const bookingSelection = {
   ratePlanNameEn: ratePlans.nameEn,
 } as const;
 
-type BookingRowJoined = {
+export type BookingRowJoined = {
   id: string;
   reference: string;
   status: BookingStatus;
@@ -67,7 +67,7 @@ type BookingRowJoined = {
   ratePlanNameEn: string;
 };
 
-function toBookingDto(row: BookingRowJoined): Booking {
+export function toBookingDto(row: BookingRowJoined): Booking {
   return {
     id: row.id,
     reference: row.reference,
