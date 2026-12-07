@@ -26,6 +26,7 @@ function isoDate(daysFromNow: number): string {
 describe.skipIf(!hasDatabase)("staff area", () => {
   let guestToken = "";
   let staffToken = "";
+  let staffGuestId = "";
   let hotelSlug = "";
   let roomSlug = "";
   let reference = "";
@@ -40,6 +41,7 @@ describe.skipIf(!hasDatabase)("staff area", () => {
 
     const staff = await signGuestToken({ fullName: "Staff Member" });
     staffToken = staff.token;
+    staffGuestId = staff.guestId;
     guestIds.push(staff.guestId);
     await ensureAuthUser(staff.guestId, staff.email, "Staff Member");
     await setGuestRole(staff.guestId, "staff");
@@ -139,5 +141,29 @@ describe.skipIf(!hasDatabase)("staff area", () => {
       .expect(200);
     const hotelPage = hotels.body as Paginated<AdminHotelSummary>;
     expect(hotelPage.data[0]?.roomsCount).toBeGreaterThan(0);
+  });
+
+  it("drops staff access the moment the role is revoked, on the same token", async () => {
+    await request(app)
+      .get("/api/admin/overview")
+      .set("Authorization", `Bearer ${staffToken}`)
+      .expect(200);
+
+    try {
+      await setGuestRole(staffGuestId, "guest");
+
+      const revoked = await request(app)
+        .get("/api/admin/overview")
+        .set("Authorization", `Bearer ${staffToken}`)
+        .expect(403);
+      expect(revoked.body.message).toMatch(/staff/i);
+    } finally {
+      await setGuestRole(staffGuestId, "staff");
+    }
+
+    await request(app)
+      .get("/api/admin/overview")
+      .set("Authorization", `Bearer ${staffToken}`)
+      .expect(200);
   });
 });
