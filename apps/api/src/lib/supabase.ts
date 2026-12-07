@@ -42,6 +42,38 @@ export interface SupabaseAuthResult {
   session: SupabaseSession | null;
 }
 
+/**
+ * What GoTrue's /token endpoint actually returns: the tokens and the user in one
+ * flat object, not the { user, session } shape the JS SDK hands back. Reading it
+ * as if it were the SDK shape is what made every password sign-in look like it
+ * had no session.
+ */
+interface GoTrueTokenResponse {
+  access_token?: string;
+  refresh_token?: string;
+  expires_in?: number;
+  token_type?: string;
+  user?: SupabaseUser;
+}
+
+function toAuthResult(raw: GoTrueTokenResponse): SupabaseAuthResult {
+  if (!raw.user) {
+    throw HttpError.badGateway("Supabase Auth returned a token without a user.");
+  }
+  if (!raw.access_token || !raw.refresh_token) {
+    return { user: raw.user, session: null };
+  }
+  return {
+    user: raw.user,
+    session: {
+      access_token: raw.access_token,
+      refresh_token: raw.refresh_token,
+      expires_in: raw.expires_in ?? 3600,
+      token_type: raw.token_type ?? "bearer",
+    },
+  };
+}
+
 interface GoTrueError {
   error?: string;
   error_description?: string;
@@ -113,17 +145,19 @@ export const supabaseAuth = {
   },
 
   async signInWithPassword(email: string, password: string): Promise<SupabaseAuthResult> {
-    return callAuth<SupabaseAuthResult>("/token?grant_type=password", {
+    const raw = await callAuth<GoTrueTokenResponse>("/token?grant_type=password", {
       method: "POST",
       body: { email, password },
     });
+    return toAuthResult(raw);
   },
 
   async refresh(refreshToken: string): Promise<SupabaseAuthResult> {
-    return callAuth<SupabaseAuthResult>("/token?grant_type=refresh_token", {
+    const raw = await callAuth<GoTrueTokenResponse>("/token?grant_type=refresh_token", {
       method: "POST",
       body: { refresh_token: refreshToken },
     });
+    return toAuthResult(raw);
   },
 
   /** Sends the password-recovery email. Always resolves: the caller must not reveal whether the address exists. */
