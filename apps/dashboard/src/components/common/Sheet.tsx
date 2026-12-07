@@ -18,7 +18,7 @@ interface SheetProps {
 export function Sheet({ open, onOpenChange, title, description, children, footer }: SheetProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="inset-y-0 end-0 left-auto top-0 h-full w-full max-w-md translate-x-0 translate-y-0 gap-0 overflow-y-auto rounded-none border-s border-border p-5 data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-lg">
+      <DialogContent className="inset-y-0 end-0 left-auto top-0 h-full w-full max-w-md translate-x-0 translate-y-0 content-start gap-0 overflow-y-auto rounded-none border-s border-border p-5 data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right sm:max-w-lg">
         <DialogHeader className="text-start">
           <DialogTitle className="text-lg">{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}

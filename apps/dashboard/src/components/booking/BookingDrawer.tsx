@@ -9,11 +9,13 @@ interface BookingDrawerProps {
   onOpenChange: (open: boolean) => void;
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function Row({ label, value, ltr }: { label: string; value: string; ltr?: boolean }) {
   return (
     <div className="flex items-baseline justify-between gap-3 border-b border-border/60 py-2 text-sm last:border-0">
       <dt className="text-xs text-muted-foreground">{label}</dt>
-      <dd className="text-end">{value}</dd>
+      <dd className="text-end" dir={ltr ? "ltr" : undefined}>
+        {value}
+      </dd>
     </div>
   );
 }
@@ -55,12 +57,12 @@ export function BookingDrawer({ reference, onOpenChange }: BookingDrawerProps) {
           </div>
 
           <dl>
-            <Row label="البريد" value={booking.guest.email} />
-            <Row label="الهاتف" value={booking.guest.phone ?? "غير مسجل"} />
+            <Row label="البريد" value={booking.guest.email} ltr />
+            <Row label="الهاتف" value={booking.guest.phone ?? "غير مسجل"} ltr={Boolean(booking.guest.phone)} />
             <Row label="الفندق" value={`${booking.hotel.name} (${booking.hotel.city})`} />
             <Row label="الغرفة" value={`${booking.room.name.ar} · ${booking.ratePlan.name.ar}`} />
-            <Row label="الوصول" value={booking.stay.checkIn} />
-            <Row label="المغادرة" value={booking.stay.checkOut} />
+            <Row label="الوصول" value={booking.stay.checkIn} ltr />
+            <Row label="المغادرة" value={booking.stay.checkOut} ltr />
             <Row label="الليالي" value={String(booking.stay.nights)} />
             <Row label="الضيوف" value={String(booking.guests)} />
             <Row label="سعر الليلة" value={`${booking.pricePerNightSar.toLocaleString("ar-SA")} ${booking.currency}`} />
