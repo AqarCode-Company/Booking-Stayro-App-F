@@ -100,10 +100,16 @@ async function callAuth<T>(
 
 export const supabaseAuth = {
   async signUp(email: string, password: string, fullName: string): Promise<SupabaseAuthResult> {
-    return callAuth<SupabaseAuthResult>("/signup", {
+    const raw = await callAuth<SupabaseAuthResult & Partial<SupabaseUser>>("/signup", {
       method: "POST",
       body: { email, password, data: { full_name: fullName } },
     });
+    // GoTrue answers { user, session } when it issues a session, and the bare user
+    // object when the project requires email confirmation first.
+    if (!raw.user && typeof raw.id === "string") {
+      return { user: raw as unknown as SupabaseUser, session: null };
+    }
+    return raw;
   },
 
   async signInWithPassword(email: string, password: string): Promise<SupabaseAuthResult> {
