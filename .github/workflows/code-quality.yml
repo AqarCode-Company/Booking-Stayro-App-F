@@ -34,6 +34,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # apps/api and apps/web import @stayro/shared, which resolves to its build
+      # output. pnpm -r builds in dependency order, but a single task does not, so
+      # the shared package is built first for every job.
+      - name: Build shared package
+        run: pnpm --filter @stayro/shared build
+
       # Every workspace runs its own script: apps/web (Next.js), apps/api
       # (Express) and packages/shared. --if-present skips a workspace that does
       # not define the script (packages/shared has no tests, for example).
