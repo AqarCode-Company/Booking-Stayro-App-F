@@ -186,12 +186,37 @@ Cancels any booking. `409` if already cancelled.
 `Paginated<AdminHotelSummary>`: catalog rows with `roomsCount`, `ratePlansCount`,
 `bookingsCount`.
 
-### Not built yet
+### Catalog writes (`/api/admin/catalog`)
 
-Catalog writes (create/update/delete hotels, rooms, rate plans, images) are not in the
-API. They are the first thing to add once the dashboard's screens exist, because the
-field list and validation come from its forms. Until then the catalog is changed through
-`pnpm --filter @stayro/api db:seed` and SQL.
+Staff only, JSON bodies. Every write is logged with the staff id, email and the row it
+touched (`action` = `catalog.hotel.create` and so on), so "who changed the price" is
+answerable from the log.
+
+| Route | Body | Returns |
+| --- | --- | --- |
+| `POST /api/admin/catalog/hotels` | full hotel | `201 Single<HotelDetail>`, `409` if the slug is taken |
+| `PATCH /api/admin/catalog/hotels/:slug` | any subset | `Single<HotelDetail>`, `400` if the body is empty |
+| `DELETE /api/admin/catalog/hotels/:slug` | - | `{ "data": { "slug": "..." } }`, `409` if a booking still points at it |
+| `POST /api/admin/catalog/hotels/:slug/rooms` | full room | `201 Single<Room>`, `409` on a duplicate room slug in that hotel |
+| `PATCH /api/admin/catalog/rooms/:id` | any subset | `Single<Room>`, `400` if empty |
+| `DELETE /api/admin/catalog/rooms/:id` | - | `{ "data": { "id": "..." } }`, `409` if a booking still points at it |
+| `POST /api/admin/catalog/rooms/:id/rate-plans` | full rate plan | `201 Single<RatePlan>`, `409` on a duplicate code in that room |
+| `PATCH /api/admin/catalog/rate-plans/:id` | any subset | `Single<RatePlan>`, `400` if empty |
+| `DELETE /api/admin/catalog/rate-plans/:id` | - | `{ "data": { "id": "..." } }`, `409` if a booking still points at it |
+
+Hotel body: `slug` (lowercase, dashes), `name`, `city`, `district` `{ ar, en }`,
+`stars` 1-5, `priceFromSar` (integer), `description` `{ ar, en }`, `amenities` (string[]),
+`images` (absolute URLs), `featured`, `rating` 0-5, `reviewsCount`. Defaults: empty
+amenities and images, `featured: false`, `rating: 0`, `reviewsCount: 0`.
+
+Room body: `slug`, `name` `{ ar, en }`, `capacity` 1-20, `bedType`, `sizeSqm` (or
+`null`), `amenities`, `images`.
+
+Rate plan body: `code` (lowercase, dashes), `name` `{ ar, en }`, `pricePerNightSar`,
+`minNights` (default 1), `refundable` (default `true`), `breakfastIncluded` (default
+`false`), `cancellationPolicy` (or `null`).
+
+Bad input returns `400` with `{ "message": ..., "details": { "field": [...] } }`.
 
 ## CORS
 
