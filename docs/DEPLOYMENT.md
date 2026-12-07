@@ -14,7 +14,7 @@ pnpm start      # http://localhost:3000
 ## Vercel (recommended)
 
 1. Import the repository into Vercel.
-2. Set **Root Directory** to `apps/web`. Vercel detects the pnpm workspace at the repository root and installs from the root lockfile.
+2. Set **Root Directory** to `apps/web` in the project settings. This is a dashboard setting only: `rootDirectory` is not a valid `vercel.json` property, and putting it there fails schema validation and skips the build. Turn on "Include files outside the root directory in the Build Step" so the workspace root lockfile is available, and Vercel detects the pnpm workspace from there.
 3. Build command `pnpm build` (Vercel auto-detects Next.js), output is managed by `next start` on the server.
 4. Node.js version ≥ 20.9 (`engines` is enforced).
 
