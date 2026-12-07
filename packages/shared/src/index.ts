@@ -110,11 +110,18 @@ export interface AvailabilityResponse {
   rooms: AvailableRoom[];
 }
 
+/**
+ * App-level role, stored on public.guests. It is not the Supabase token claim
+ * `role: "authenticated"`, which only says the caller signed in through Auth.
+ */
+export type GuestRole = "guest" | "staff";
+
 export interface Guest {
   id: string;
   email: string;
   fullName: string;
   phone: string | null;
+  role: GuestRole;
   createdAt: string;
 }
 
@@ -181,4 +188,38 @@ export interface Paginated<T> {
 
 export interface Single<T> {
   data: T;
+}
+
+/** A guest as the staff area sees it: profile plus how many bookings they hold. */
+export interface AdminGuest extends Guest {
+  bookingsCount: number;
+}
+
+/** A booking with the guest attached, for the staff bookings table. */
+export interface AdminBooking extends Booking {
+  guest: { id: string; email: string; fullName: string; phone: string | null };
+}
+
+/** Catalog row as the staff area lists it, with its child counts. */
+export interface AdminHotelSummary {
+  id: string;
+  slug: string;
+  name: string;
+  city: string;
+  stars: number;
+  featured: boolean;
+  roomsCount: number;
+  ratePlansCount: number;
+  bookingsCount: number;
+}
+
+/** Numbers a dashboard shows on its landing screen. */
+export interface AdminOverview {
+  hotels: number;
+  rooms: number;
+  ratePlans: number;
+  guests: number;
+  bookings: { total: number; confirmed: number; cancelled: number; upcoming: number };
+  revenue: { confirmedTotalSar: number; next30DaysSar: number };
+  generatedAt: string;
 }

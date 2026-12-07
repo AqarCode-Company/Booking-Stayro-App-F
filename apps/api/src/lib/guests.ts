@@ -1,4 +1,4 @@
-import type { Guest } from "@stayro/shared";
+import type { Guest, GuestRole } from "@stayro/shared";
 import { getDb } from "../config/database.js";
 import { guests, type GuestRow } from "../db/schema.js";
 import type { AuthenticatedGuest } from "./jwt.js";
@@ -40,6 +40,7 @@ export function toGuestDto(row: GuestRow): Guest {
     email: row.email,
     fullName: row.fullName,
     phone: row.phone,
+    role: row.role as GuestRole,
     createdAt: row.createdAt.toISOString(),
   };
 }

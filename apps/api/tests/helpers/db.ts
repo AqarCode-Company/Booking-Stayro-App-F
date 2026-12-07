@@ -56,6 +56,17 @@ export async function ensureAuthUser(
   }
 }
 
+/** Flips an account between guest and staff, the way the staff:promote script does. */
+export async function setGuestRole(id: string, role: "guest" | "staff"): Promise<void> {
+  const client = createClient();
+  await client.connect();
+  try {
+    await client.query("update guests set role = $2 where id = $1", [id, role]);
+  } finally {
+    await client.end();
+  }
+}
+
 /** Removes every booking, guest and auth user a test created, so a live database stays clean. */
 export async function cleanupGuests(guestIds: string[]): Promise<void> {
   if (guestIds.length === 0) return;

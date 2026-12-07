@@ -18,7 +18,9 @@
     "test:watch": "vitest",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "db:seed": "tsx src/db/seed.ts"
+    "db:seed": "tsx src/db/seed.ts",
+    "staff:promote": "tsx src/db/promote-staff.ts promote",
+    "staff:demote": "tsx src/db/promote-staff.ts demote"
   },
   "dependencies": {
     "@stayro/shared": "workspace:*",

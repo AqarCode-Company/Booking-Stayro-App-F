@@ -25,10 +25,10 @@ Architecture and organization of the Stayro (ستيرو) platform — a **Next.j
 │       ├── drizzle/                # SQL migrations: tables, overlap guard, RLS policies
 │       ├── src/
 │       │   ├── config/             # env (zod), logger (pino), database (pg pool + Drizzle)
-│       │   ├── db/                 # schema.ts (Drizzle), seed.ts (catalog from the site's data)
+│       │   ├── db/                 # schema.ts (Drizzle), seed.ts, promote-staff.ts (staff role)
 │       │   ├── lib/                # pricing, dates, references, supabase (GoTrue), jwt (JWKS)
-│       │   ├── middleware/         # validate, authenticate, rate-limit, error-handler
-│       │   └── modules/            # health, hotels, bookings, auth
+│       │   ├── middleware/         # validate, authenticate, require-staff, rate-limit, error-handler
+│       │   └── modules/            # health, hotels, bookings, auth, admin (staff area)
 │       └── tests/                  # vitest: unit, integration (supertest), overlap proof (raw pg)
 ├── packages/
 │   └── shared/                     # Contract types + constants (VAT_RATE, references, DTOs)
@@ -56,9 +56,17 @@ Architecture and organization of the Stayro (ستيرو) platform — a **Next.j
 6. **Bilingual Arabic (RTL) / English (LTR)** — `i18n/language-provider.tsx` is a client context that swaps a typed dictionary, persists the choice to `localStorage` (`stayro-locale`), and keeps `<html lang>`/`<html dir>` in sync. Components use **logical CSS properties** (`start/end`, `ms/me`, `ps/pe`) instead of physical left/right so the same markup works in both directions.
 7. **Design tokens** — colors are `R G B` triplets in `globals.css` (`:root` light, `.dark` dark) consumed by Tailwind as `rgb(var(--token) / <alpha-value>)`. Dark is the default theme (stayro.com look) with the concrete-texture body; light is fully supported.
 8. **Centralized scrollbar** — one slim, rounded, theme-aware scrollbar defined once in `globals.css` `@layer base` (`*` + `[data-radix-select-viewport]` override so dropdowns keep it too). No arrow buttons, no per-component duplicates.
-7. **Stayro branding** — Tajawal (Arabic-first font), Stayro house-S mark (`components/shared/logo.tsx`, `app/icon.svg`), Ministry of Tourism license **73104535** in the header and footer, real contact channels (Rakan@stayro.com, Abdulrahman@stayro.com, +966 55 123 4471, +966 546 546 480) and socials (@StayroApp on Instagram/TikTok/X).
-8. **SEO** — Next.js Metadata API (per-route + per-hotel `generateMetadata`), Open Graph, JSON-LD `TravelAgency` in the root layout, `app/sitemap.ts` (static routes + every hotel), `app/robots.ts`.
-9. **Demo data & booking** — `src/data/` holds real Saudi cities and real hotel brands, but ratings, review counts, prices and testimonials are clearly **demo values**. The booking card computes nights + 15% VAT client-side and issues a `STY-XXXXXX` demo reference — no payment until `backend/` is built (see `backend/README.md`).
+9. **Stayro branding** — Tajawal (Arabic-first font), Stayro house-S mark (`components/shared/logo.tsx`, `app/icon.svg`), Ministry of Tourism license **73104535** in the header and footer, real contact channels (Rakan@stayro.com, Abdulrahman@stayro.com, +966 55 123 4471, +966 546 546 480) and socials (@StayroApp on Instagram/TikTok/X).
+10. **SEO** — Next.js Metadata API (per-route + per-hotel `generateMetadata`), Open Graph, JSON-LD `TravelAgency` in the root layout, `app/sitemap.ts` (static routes + every hotel), `app/robots.ts`.
+11. **Demo data & booking** — `src/data/` holds real Saudi cities and real hotel brands, but ratings, review counts, prices and testimonials are clearly **demo values**. The booking card computes nights + 15% VAT client-side and issues a `STY-XXXXXX` demo reference — no payment until `backend/` is built (see `backend/README.md`).
+
+12. **Two audiences, one API** — guests and staff both go through `apps/api`; nothing talks to Postgres directly. The staff area (`/api/admin/*`) is gated by `public.guests.role = 'staff'`, read from the database on every request so a demotion takes effect immediately. Staff get no extra database grants: RLS stays deny-by-default, and the dashboard is just another API client with a Bearer token.
+
+## The dashboard
+
+`apps/dashboard` is the staff front end. It is not in the repo yet; when it lands it needs no CI change (the workflow runs `pnpm -r` across every workspace package) and no API change beyond the endpoints listed in `docs/API.md`.
+
+What it can build against today: `GET /api/admin/overview`, `/api/admin/bookings` (filter by status, hotel, free text), `/api/admin/bookings/:reference`, `POST /api/admin/bookings/:reference/cancel`, `/api/admin/guests`, `/api/admin/hotels`. Catalog writes (create/edit hotels, rooms, rate plans, images) are not built yet, because their fields come from the dashboard's own forms.
 
 ## Naming conventions
 
