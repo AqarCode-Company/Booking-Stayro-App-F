@@ -2,7 +2,7 @@
  * Mirrors the DTOs in packages/shared that /api/admin returns. Kept local so the
  * dashboard does not need packages/shared built before it typechecks.
  */
-export type BookingStatus = "confirmed" | "cancelled" | "completed";
+export type BookingStatus = "confirmed" | "cancelled";
 export type GuestRole = "guest" | "staff";
 
 export interface LocalizedText {

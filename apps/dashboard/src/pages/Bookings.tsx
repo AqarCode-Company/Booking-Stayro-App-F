@@ -7,13 +7,11 @@ const statuses: { value: "" | BookingStatus; label: string }[] = [
   { value: "", label: "الكل" },
   { value: "confirmed", label: "مؤكد" },
   { value: "cancelled", label: "ملغى" },
-  { value: "completed", label: "مكتمل" },
 ];
 
 const statusLabel: Record<BookingStatus, string> = {
   confirmed: "مؤكد",
   cancelled: "ملغى",
-  completed: "مكتمل",
 };
 
 export default function Bookings() {
@@ -192,9 +190,7 @@ export default function Bookings() {
                       className={
                         booking.status === "confirmed"
                           ? "rounded-full bg-success/10 px-2 py-0.5 text-xs text-success"
-                          : booking.status === "cancelled"
-                            ? "rounded-full bg-destructive/10 px-2 py-0.5 text-xs text-destructive"
-                            : "rounded-full bg-secondary px-2 py-0.5 text-xs text-muted-foreground"
+                          : "rounded-full bg-destructive/10 px-2 py-0.5 text-xs text-destructive"
                       }
                     >
                       {statusLabel[booking.status]}
