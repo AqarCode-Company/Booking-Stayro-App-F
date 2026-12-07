@@ -8,6 +8,7 @@ import type {
   Paginated,
 } from "@stayro/shared";
 import { getDb } from "../../config/database.js";
+import { logger } from "../../config/logger.js";
 import { bookings, guests, hotels, ratePlans, rooms } from "../../db/schema.js";
 import { HttpError } from "../../lib/http-error.js";
 import { bookingSelection, toBookingDto, type BookingRowJoined } from "../bookings/bookings.service.js";
@@ -40,12 +41,20 @@ function toAdminBooking(row: AdminBookingRow): AdminBooking {
   };
 }
 
+/**
+ * Free text goes into ILIKE patterns, so LIKE wildcards are removed rather than
+ * escaped: a stray % would otherwise turn a search into "return everything".
+ */
+function likeNeedle(value: string): string {
+  return `%${value.replace(/[%_\\]/g, "")}%`;
+}
+
 function bookingFilters(query: AdminBookingsQuery): SQL | undefined {
   const filters: SQL[] = [];
   if (query.status) filters.push(eq(bookings.status, query.status));
   if (query.hotelSlug) filters.push(eq(hotels.slug, query.hotelSlug));
   if (query.q) {
-    const needle = `%${query.q}%`;
+    const needle = likeNeedle(query.q);
     const match = or(
       ilike(bookings.reference, needle),
       ilike(guests.email, needle),
@@ -109,8 +118,15 @@ export async function getAdminBooking(reference: string): Promise<AdminBooking> 
   return toAdminBooking(row);
 }
 
-/** Staff cancellation: the same transition a guest can make, but on any booking. */
-export async function cancelAdminBooking(reference: string): Promise<AdminBooking> {
+/**
+ * Staff cancellation: the same transition a guest can make, but on any booking.
+ * Unlike the guest path there is no ownership filter, so the acting staff account
+ * is written to the log: without it a cancelled booking has no attribution.
+ */
+export async function cancelAdminBooking(
+  reference: string,
+  actor: { id: string; email: string },
+): Promise<AdminBooking> {
   const [updated] = await getDb()
     .update(bookings)
     .set({ status: "cancelled", cancelledAt: new Date() })
@@ -124,13 +140,17 @@ export async function cancelAdminBooking(reference: string): Promise<AdminBookin
     }
     throw HttpError.notFound(`No booking ${reference}.`);
   }
+  logger.info(
+    { action: "admin.booking.cancel", staffId: actor.id, staffEmail: actor.email, reference },
+    "staff cancelled a booking",
+  );
   return getAdminBooking(reference);
 }
 
 export async function listAdminGuests(query: AdminGuestsQuery): Promise<Paginated<AdminGuest>> {
   const db = getDb();
   const where = query.q
-    ? or(ilike(guests.email, `%${query.q}%`), ilike(guests.fullName, `%${query.q}%`))
+    ? or(ilike(guests.email, likeNeedle(query.q)), ilike(guests.fullName, likeNeedle(query.q)))
     : undefined;
 
   const rows = await db

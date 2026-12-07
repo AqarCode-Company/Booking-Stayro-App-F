@@ -7,7 +7,7 @@ import type {
   Paginated,
   Single,
 } from "@stayro/shared";
-import { authenticate } from "../../middleware/authenticate.js";
+import { authenticate, currentGuest } from "../../middleware/authenticate.js";
 import { requireStaff } from "../../middleware/require-staff.js";
 import { validate, validated } from "../../middleware/validate.js";
 import { bookingReferenceParams } from "../bookings/bookings.schemas.js";
@@ -66,7 +66,8 @@ adminRouter.post(
   validate({ params: bookingReferenceParams }),
   async (request, response) => {
     const { reference } = validated<{ reference: string }>(request, "params");
-    const payload: Single<AdminBooking> = { data: await cancelAdminBooking(reference) };
+    const actor = currentGuest(request);
+    const payload: Single<AdminBooking> = { data: await cancelAdminBooking(reference, actor) };
     response.json(payload);
   },
 );
