@@ -2,3 +2,4 @@
 framework preset "Other", so Vercel expects a static output directory named
 public next to the api/ functions. Every request is rewritten to the /api
 function, so nothing in here is ever served.
+
