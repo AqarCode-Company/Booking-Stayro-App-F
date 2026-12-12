@@ -29,10 +29,13 @@ export default function Login() {
         </div>
 
         <form onSubmit={onSubmit} className="space-y-4 rounded-2xl border border-border bg-card p-6">
-          <label className="block text-sm font-medium">
+          <label htmlFor="login-email" className="block text-sm font-medium">
             البريد الإلكتروني
             <input
+              id="login-email"
+              name="email"
               type="email"
+              autoComplete="email"
               required
               value={email}
               onChange={(event) => setEmail(event.target.value)}
@@ -40,10 +43,13 @@ export default function Login() {
             />
           </label>
 
-          <label className="block text-sm font-medium">
+          <label htmlFor="login-password" className="block text-sm font-medium">
             كلمة المرور
             <input
+              id="login-password"
+              name="password"
               type="password"
+              autoComplete="current-password"
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}
