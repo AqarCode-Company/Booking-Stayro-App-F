@@ -14,7 +14,7 @@ interface DataTableProps<T> {
   columns: Column<T>[];
   rows: T[];
   rowKey: (row: T) => string;
-  /** Card rendering used below lg, where a table would be squeezed. */
+  /** Card rendering below xl, where the table would be squeezed. */
   card: (row: T) => ReactNode;
   loading?: boolean;
   emptyMessage?: string;
@@ -23,7 +23,7 @@ interface DataTableProps<T> {
 }
 
 /**
- * One shell for every list screen: a table from lg up and cards below it, with
+ * One shell for every list screen: a table from xl up and cards below it, with
  * the same loading and empty states in both shapes.
  */
 export function DataTable<T>({
@@ -38,10 +38,10 @@ export function DataTable<T>({
   if (loading) {
     return (
       <>
-        <div className="lg:hidden">
+        <div className="xl:hidden">
           <ListSkeleton />
         </div>
-        <div className="hidden rounded-2xl border border-border bg-card p-4 lg:block">
+        <div className="hidden rounded-2xl border border-border bg-card p-4 xl:block">
           <ListSkeleton rows={4} className="rounded-lg" />
         </div>
       </>
@@ -58,7 +58,7 @@ export function DataTable<T>({
 
   return (
     <>
-      <div className="space-y-3 lg:hidden">
+      <div className="space-y-3 xl:hidden">
         {rows.map((row) => (
           <div
             key={rowKey(row)}
@@ -73,7 +73,7 @@ export function DataTable<T>({
         ))}
       </div>
 
-      <div className="hidden overflow-x-auto rounded-2xl border border-border bg-card lg:block">
+      <div className="hidden overflow-x-auto rounded-2xl border border-border bg-card xl:block">
         <table className="w-full text-right text-sm">
           <thead className="border-b border-border text-xs text-muted-foreground">
             <tr>

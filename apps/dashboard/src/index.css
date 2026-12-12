@@ -86,8 +86,89 @@
   * {
     @apply border-border;
   }
+  html {
+    /* Reserve the gutter so a scrollbar appearing never shifts the shell. */
+    scrollbar-gutter: stable;
+  }
   body {
     @apply bg-background text-foreground;
     font-family: "Tajawal", ui-sans-serif, system-ui, sans-serif;
+  }
+}
+
+/* Scrollbars: the same look as the guest site (apps/web/src/app/globals.css).
+   Same 7px width, transparent track, orange thumb at 35% that goes to 65% on
+   hover, no stepper arrows, no corner, and the thin Firefox equivalent. */
+@layer base {
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent !important;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: hsl(var(--primary) / 0.35);
+    border-radius: 9999px;
+    border: 1px solid transparent;
+    background-clip: padding-box;
+    transition: background-color 0.2s ease;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: hsl(var(--primary) / 0.65);
+  }
+
+  /* No top/bottom stepper arrow buttons on any scrollbar. */
+  ::-webkit-scrollbar-button,
+  ::-webkit-scrollbar-button:single-button,
+  ::-webkit-scrollbar-button:vertical:decrement,
+  ::-webkit-scrollbar-button:vertical:increment,
+  ::-webkit-scrollbar-button:horizontal:decrement,
+  ::-webkit-scrollbar-button:horizontal:increment,
+  ::-webkit-scrollbar-button:start:decrement,
+  ::-webkit-scrollbar-button:end:increment,
+  ::-webkit-scrollbar-button:vertical:start:decrement,
+  ::-webkit-scrollbar-button:vertical:end:increment,
+  ::-webkit-scrollbar-button:horizontal:start:decrement,
+  ::-webkit-scrollbar-button:horizontal:end:increment {
+    display: none !important;
+    width: 0px !important;
+    height: 0px !important;
+    font-size: 0px !important;
+    line-height: 0px !important;
+    background: transparent !important;
+    border: none !important;
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: transparent !important;
+    display: none !important;
+  }
+
+  /* Firefox: thin, same colour pair, without triggering Chromium's arrows. */
+  @supports not selector(::-webkit-scrollbar) {
+    html,
+    body,
+    *:not([data-radix-select-viewport]):not([data-radix-popper-content-wrapper]) {
+      scrollbar-width: thin;
+      scrollbar-color: hsl(var(--primary) / 0.35) transparent;
+    }
+  }
+
+  /* Dropdowns, popovers and selects hide their internal scrollbar entirely. */
+  [data-radix-select-viewport],
+  [data-radix-popper-content-wrapper] {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  [data-radix-select-viewport]::-webkit-scrollbar,
+  [data-radix-popper-content-wrapper]::-webkit-scrollbar {
+    display: none !important;
+    width: 0px !important;
+    height: 0px !important;
   }
 }
